@@ -1,0 +1,12 @@
+.venv/
+*.session
+*.session-journal
+.mcp.json
+.claude/
+.in-arbeit
+modell/
+auftraege/
+.env
+config/topics.json
+config/erinnerungen.json
+config/selbststarts.json

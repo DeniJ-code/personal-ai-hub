@@ -1,0 +1,5 @@
+# Erlaubt dem Benutzer claude genau EINEN Befehl ohne Passwort: den Bot neu starten.
+# Installieren (im Terminal):
+#   sudo install -m 440 -o root -g root /opt/agent-hub/deploy/sudoers-telegram-zentrale /etc/sudoers.d/telegram-zentrale
+#   sudo visudo -c
+claude ALL=(root) NOPASSWD: /usr/bin/systemctl restart telegram-zentrale

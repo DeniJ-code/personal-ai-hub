@@ -1,0 +1,66 @@
+{
+  "zentrale": {
+    "name": "🧭 Zentrale",
+    "ordner": "/srv/agent-hub",
+    "sprache": "de",
+    "modus": "chat",
+    "freigabe": "ordner",
+    "menu": [["🕑 Letzte 24 h", "Was ist in den letzten 24 Stunden in allen Bereichen passiert? Kurz."]]
+  },
+  "ueberblick": {
+    "name": "👁️ Überblick",
+    "ordner": null,
+    "sprache": "de",
+    "modus": "nurlesen",
+    "thread_id": 0
+  },
+  "jobs": {
+    "name": "💼 Jobs",
+    "ordner": "/srv/jobs",
+    "sprache": "de",
+    "modus": "chat",
+    "freigabe": "ordner",
+    "zustaendig": "Stellen/Bewerbungen/Anschreiben",
+    "menu": [["🏆 Top 5 der Woche", "Zeig mir kurz die Top 5 aus dem aktuellen Wochenbericht, mit Link."]]
+  },
+  "news": {
+    "name": "📰 News",
+    "ordner": "/srv/news",
+    "sprache": "en",
+    "modus": "chat",
+    "freigabe": "ordner",
+    "zustaendig": "Nachrichten/News",
+    "werkzeuge": ["WebFetch"],
+    "menu": [["📰 Latest digest", "Show the latest digest from digests.md, short."]]
+  },
+  "lernen": {
+    "name": "🎓 Lernen",
+    "ordner": "/srv/lernen",
+    "sprache": "de",
+    "modus": "chat",
+    "freigabe": "ordner",
+    "zustaendig": "Lernen/Kurse/Prüfungen",
+    "menu": [["📚 Was steht an?", "Welche Prüfungen und Abgaben stehen in den nächsten 2 Wochen an?"]]
+  },
+  "notizen": {
+    "name": "📓 Notizen",
+    "ordner": "/srv/notizen",
+    "sprache": "de",
+    "modus": "chat",
+    "freigabe": "lesen",
+    "zustaendig": "Notizen/Wissen",
+    "werkzeuge": ["Edit(//srv/notizen/raw/**)"],
+    "anweisung": "Neue Notizen legst du ohne Nachfrage nur als raw/JJJJ-MM-TT-name.md an. Bestehende Notizen änderst du nur auf ausdrücklichen Wunsch.",
+    "menu": [["📝 Letzte Notizen", "Welche Notizen wurden in den letzten 7 Tagen angelegt oder geändert? Kurz."]]
+  },
+  "instagram": {
+    "name": "📸 Instagram",
+    "ordner": "/srv/instagram",
+    "sprache": "de",
+    "modus": "chat",
+    "freigabe": "ordner",
+    "zustaendig": "Instagram/Posts/Content",
+    "anweisung": "Du bist das Content-Studio. Nichts erfinden, nichts selbst veröffentlichen: fertige Posts legst du als ausgang/<id>/auftrag.json ab, veröffentlicht wird erst nach ✅ in Telegram.",
+    "menu": [["🗂️ Stand der Posts", "Welche Posts in archiv/ haben welchen Status? Kurz, neueste zuerst."]]
+  }
+}

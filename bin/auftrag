@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Auftrag an ein Topic der Telegram-Zentrale geben. Der Bot holt ihn innerhalb von 30 s ab,
+# schreibt „📨 Auftrag von außen“ ins Topic und lässt den Agenten dort arbeiten.
+#   bin/auftrag jobs "Suche neue Junior-Stellen in Wien"
+#   bin/auftrag neustart          → Bot startet neu, sobald kein Claude-Lauf aktiv ist (ohne sudo)
+# Erlaubt: alle Topics aus config/topics.json (der Bot prüft das Ziel beim Abholen).
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")/.." && pwd)/auftraege"
+mkdir -p "$DIR"
+chmod 700 "$DIR"
+setfacl -b "$DIR" 2>/dev/null || true   # keine geerbten Rechte für andere Benutzer
+
+if [[ "${1:-}" == "neustart" ]]; then
+  : > "$DIR/neustart"
+  echo "Neustart angefordert (passiert innerhalb von ~30 s, wenn kein Claude-Lauf aktiv ist)."
+  exit 0
+fi
+if [[ $# -lt 2 ]]; then
+  echo "Aufruf: bin/auftrag <topic> \"<Auftrag>\"   oder   bin/auftrag neustart" >&2
+  exit 1
+fi
+ziel="$1"; shift
+[[ "$ziel" =~ ^[a-z0-9_-]+$ ]] || { echo "Ungültiger Topic-Name: $ziel" >&2; exit 1; }
+datei="$DIR/$(date +%s%N)-$ziel.json"
+python3 -c 'import json,sys; json.dump({"ziel":sys.argv[1],"auftrag":sys.argv[2]}, open(sys.argv[3],"w",encoding="utf-8"), ensure_ascii=False)' "$ziel" "$*" "$datei.tmp"
+chmod 600 "$datei.tmp"
+mv "$datei.tmp" "$datei"
+echo "Auftrag an $ziel abgelegt."

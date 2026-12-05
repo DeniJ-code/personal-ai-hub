@@ -1,0 +1,16 @@
+[
+  {
+    "id": "bewerben-mi",
+    "topic": "jobs",
+    "tage": ["mi"],
+    "zeit": "18:30",
+    "text": "💼 Neue Stellen anschauen und bewerben (30 min)."
+  },
+  {
+    "id": "pruefung",
+    "topic": "lernen",
+    "zeit": "15:30",
+    "daten": ["2027-01-13"],
+    "text": "🎓 Morgen ist Prüfung – Unterlagen nochmal durchgehen."
+  }
+]

@@ -1,0 +1,28 @@
+# Telegram-Zentrale als dauerhafter Dienst (startet nach Neustart des Servers von selbst).
+# Einrichten: sudo cp deploy/telegram-zentrale.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#             sudo systemctl enable --now telegram-zentrale
+[Unit]
+Description=Telegram Agent Hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=claude
+Group=claude
+WorkingDirectory=/opt/agent-hub
+Environment=HOME=/home/claude
+Environment=TZ=Europe/Vienna
+Environment=PATH=/home/claude/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Nur das Abo benutzen, nie einen API-Schlüssel (wie bei claude-rc@)
+UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL CLAUDE_CODE_OAUTH_TOKEN
+ExecStartPre=/usr/bin/mkdir -p /home/claude/.local/state/telegram-zentrale
+ExecStart=/home/claude/.local/bin/node bin/bot.mjs
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/claude/.local/state/telegram-zentrale/bot.log
+StandardError=append:/home/claude/.local/state/telegram-zentrale/bot.log
+NoNewPrivileges=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

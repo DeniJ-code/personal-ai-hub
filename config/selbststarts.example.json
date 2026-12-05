@@ -1,0 +1,9 @@
+[
+  {
+    "id": "news-woche",
+    "topic": "news",
+    "tage": ["sa"],
+    "zeit": "10:00",
+    "prompt": "[Scheduled start, nobody has written yet] Saturday – write this week's news digest (max. 10 items: AI & tech, markets, world) and reply with it."
+  }
+]

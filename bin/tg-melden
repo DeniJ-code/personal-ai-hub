@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Meldungen von Skripten in die Telegram-Zentrale schicken.
+//
+//   tg-melden <topic> [--ereignis "kurz"] [--laut] [--kein-ueberblick] <text | ->
+//       Text (oder stdin bei "-") ins Topic schicken. Im 👁️ Überblick erscheint eine Zeile
+//       mit dem Ereignis (Standard: "Meldung") und einem Link zur Nachricht.
+//   tg-melden <topic> --datei PFAD [--ereignis "kurz"] [beschriftung]
+//       Datei ins Topic schicken.
+//   tg-melden --ereignis <topic> "Text" [--fehler] [--wichtig] [--link MESSAGE_ID]
+//       Nur ein Ereignis. Im 👁️ Überblick sichtbar nur mit --fehler (❗ mit Ton), --wichtig oder --link;
+//       sonst (z. B. "Lauf gestartet") nur im Protokoll für Abendbilanz/Morgenübersicht.
+//
+// Topics: alle Schlüssel aus config/topics.json
+// Gibt die Nachrichten-ID aus. Exit 1 bei Fehlern.
+import { readFileSync } from "node:fs";
+import { topic, sende, sendeDatei, ueberblick } from "../src/zentrale.mjs";
+
+const args = process.argv.slice(2);
+const opt = { ereignis: null, laut: false, ohneUeberblick: false, datei: null, fehler: false, link: null };
+const rest = [];
+let nurEreignis = false;
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === "--ereignis") {
+    if (rest.length === 0 && !nurEreignis && i === 0) nurEreignis = true;
+    else opt.ereignis = args[++i];
+  } else if (a === "--laut") opt.laut = true;
+  else if (a === "--kein-ueberblick") opt.ohneUeberblick = true;
+  else if (a === "--fehler") opt.fehler = true;
+  else if (a === "--wichtig") opt.wichtig = true;
+  else if (a === "--datei") opt.datei = args[++i];
+  else if (a === "--link") opt.link = Number(args[++i]);
+  else rest.push(a);
+}
+
+try {
+  if (nurEreignis) {
+    const [quelle, text] = rest;
+    if (!quelle || !text) throw new Error('Aufruf: tg-melden --ereignis <topic> "Text" [--fehler]');
+    topic(quelle);
+    // Wichtig = verweist auf eine echte Meldung (--link) oder --wichtig; "gestartet"/"fertig" nur ins Protokoll
+    await ueberblick(quelle, text, { fehler: opt.fehler, messageId: opt.link, wichtig: opt.wichtig || !!opt.link });
+    process.exit(0);
+  }
+
+  const [schluessel, ...textTeile] = rest;
+  if (!schluessel) throw new Error("Aufruf: tg-melden <topic> <text | -> (siehe Kopf der Datei)");
+  const t = topic(schluessel);
+  let id;
+  if (opt.datei) {
+    id = await sendeDatei(t, opt.datei, textTeile.join(" "));
+  } else {
+    let text = textTeile.join(" ");
+    if (text === "-" || text === "") text = readFileSync(0, "utf8");
+    if (!text.trim()) throw new Error("Leerer Text, nichts gesendet");
+    id = await sende(t, text, { laut: opt.laut });
+  }
+  if (!opt.ohneUeberblick && schluessel !== "ueberblick") {
+    await ueberblick(schluessel, opt.ereignis || (opt.datei ? "Datei" : "Meldung"), { messageId: id, wichtig: true });
+  }
+  console.log(id);
+} catch (e) {
+  console.error(`tg-melden FEHLER: ${e.message}`);
+  process.exit(1);
+}
