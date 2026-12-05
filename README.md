@@ -18,6 +18,8 @@ the user interface: every topic is one project, and I can talk to each agent lik
 
 ![Zentrale hands a question over to the Jobs agent](docs/routing.png)
 
+<img src="docs/approval.png" alt="Approval buttons before a file is deleted" width="560">
+
 ## What it does
 
 | Feature | How it works |
