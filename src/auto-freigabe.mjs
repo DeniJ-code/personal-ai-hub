@@ -91,7 +91,7 @@ const KNOPF_IMMER = [
   /\b(sudo|su|systemctl|service|crontab|shutdown|reboot|pkill|killall|kill|dd|mkfs|shred)\b/, // System
   /\b(curl|wget|ssh|scp|sftp|rsync|nc|ncat|telnet|ftp)\b/,                                    // Netz nach draußen
   /\b(npm|pnpm|yarn|pip3?|uv|apt|apt-get|brew|cargo|gem)\s+(install|i|add|update|upgrade|remove|uninstall)\b/, // Installieren
-  /\brm\s+(-\S*[rRf]|.*\s-\S*[rRf])/, /\brm\b[^;&|]*\*/, /-delete\b/,                        // rekursiv/mit Platzhalter löschen
+  /\b(rm|rmdir|unlink|truncate)\b/, /-delete\b/, /os\.remove|shutil\.rmtree|rmSync|unlinkSync|\.unlink\(/, // JEDES Löschen per Knopf
   /bild\.py|api\.openai\.com|OPENAI_API_KEY/,                                                  // kostet Geld
   /\.env\b|\.claude\/|CLAUDE\.md|AGENTS\.md|\.git\/|\.mcp\.json|\.ssh|\.config\/|credentials|telegram-zentrale/, // Geheimnisse, Regeln, Bot
 ];
@@ -193,4 +193,4 @@ export function automatischErlaubt(t, toolName, input = {}) {
   return null;
 }
 
-export const _test = { zerlege };
+export const _test = { zerlege, sandboxBefehlOk };
