@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="pfeilGelb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="pfeilBlau" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <!-- Hintergrund -->
+  <rect width="1200" height="720" rx="20" fill="#0f172a"/>
+
+  <!-- Titel -->
+  <text x="40" y="52" font-size="24" font-weight="700" fill="#f8fafc">How Telegram Agent Hub works</text>
+  <text x="40" y="78" font-size="14" fill="#94a3b8">One Telegram group · one bot on a Linux server · one Claude Code agent per topic</text>
+
+  <!-- Spaltenköpfe -->
+  <g font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">
+    <text x="40" y="122">1 · YOUR PHONE</text>
+    <text x="350" y="122">2 · THE BOT ON THE SERVER</text>
+    <text x="770" y="122">3 · THE AGENTS</text>
+  </g>
+
+  <!-- ===== Spalte 1: Handy ===== -->
+  <rect x="40" y="138" width="230" height="420" rx="28" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <rect x="120" y="150" width="70" height="6" rx="3" fill="#334155"/>
+  <text x="62" y="190" font-size="15" font-weight="700" fill="#f8fafc">Telegram group</text>
+  <text x="62" y="210" font-size="12" fill="#94a3b8">each topic = one project</text>
+  <g font-size="14" fill="#e2e8f0">
+    <rect x="58" y="226" width="194" height="42" rx="10" fill="#334155"/>
+    <circle cx="80" cy="247" r="7" fill="#a78bfa"/><text x="96" y="252">Zentrale</text>
+    <text x="232" y="252" font-size="11" fill="#a78bfa" text-anchor="end">router</text>
+    <rect x="58" y="276" width="194" height="42" rx="10" fill="#273449"/>
+    <circle cx="80" cy="297" r="7" fill="#34d399"/><text x="96" y="302">Jobs</text>
+    <rect x="58" y="326" width="194" height="42" rx="10" fill="#273449"/>
+    <circle cx="80" cy="347" r="7" fill="#34d399"/><text x="96" y="352">News</text>
+    <rect x="58" y="376" width="194" height="42" rx="10" fill="#273449"/>
+    <circle cx="80" cy="397" r="7" fill="#34d399"/><text x="96" y="402">Notes</text>
+    <rect x="58" y="426" width="194" height="42" rx="10" fill="#273449"/>
+    <circle cx="80" cy="447" r="7" fill="#64748b"/><text x="96" y="452">Overview</text>
+    <text x="232" y="452" font-size="11" fill="#94a3b8" text-anchor="end">read-only</text>
+  </g>
+  <!-- Freigabe-Knöpfe im Handy -->
+  <rect x="58" y="484" width="194" height="56" rx="10" fill="#422006" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="70" y="505" font-size="12" fill="#fde68a">Agent wants to delete a file</text>
+  <rect x="70" y="513" width="80" height="20" rx="6" fill="#166534"/><text x="110" y="527" font-size="11" fill="#dcfce7" text-anchor="middle">Allow</text>
+  <rect x="160" y="513" width="80" height="20" rx="6" fill="#7f1d1d"/><text x="200" y="527" font-size="11" fill="#fee2e2" text-anchor="middle">Deny</text>
+
+  <!-- ===== Spalte 2: Bot ===== -->
+  <rect x="350" y="138" width="360" height="420" rx="18" fill="#111c33" stroke="#3b82f6" stroke-width="2"/>
+  <text x="372" y="172" font-size="16" font-weight="700" fill="#f8fafc">bot.mjs</text>
+  <text x="372" y="192" font-size="12" fill="#93c5fd">Node.js · systemd service · no open port</text>
+
+  <g>
+    <rect x="370" y="210" width="320" height="70" rx="12" fill="#1e293b"/>
+    <text x="388" y="238" font-size="14" font-weight="700" fill="#e2e8f0">Topic router</text>
+    <text x="388" y="260" font-size="12" fill="#94a3b8">topic → folder, remembers each conversation</text>
+
+    <rect x="370" y="290" width="320" height="70" rx="12" fill="#1e293b"/>
+    <text x="388" y="318" font-size="14" font-weight="700" fill="#e2e8f0">Voice → text</text>
+    <text x="388" y="340" font-size="12" fill="#94a3b8">faster-whisper, runs locally (DE / RU)</text>
+
+    <rect x="370" y="370" width="320" height="70" rx="12" fill="#1e293b"/>
+    <text x="388" y="398" font-size="14" font-weight="700" fill="#e2e8f0">Scheduler</text>
+    <text x="388" y="420" font-size="12" fill="#94a3b8">reminders, daily overview, scheduled agent runs</text>
+
+    <rect x="370" y="450" width="320" height="90" rx="12" fill="#2a1f05" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="388" y="478" font-size="14" font-weight="700" fill="#fde68a">Approval server (MCP)</text>
+    <text x="388" y="500" font-size="12" fill="#fcd34d">safe steps run automatically,</text>
+    <text x="388" y="518" font-size="12" fill="#fcd34d">risky steps wait for your button</text>
+  </g>
+
+  <!-- ===== Spalte 3: Agenten ===== -->
+  <rect x="770" y="138" width="390" height="420" rx="18" fill="#111827" stroke="#334155" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="792" y="172" font-size="16" font-weight="700" fill="#f8fafc">Claude Code agents</text>
+  <text x="792" y="192" font-size="12" fill="#94a3b8">claude -p · own folder + sandbox each</text>
+
+  <rect x="790" y="210" width="350" height="78" rx="12" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="808" y="240" font-size="14" font-weight="700" fill="#ede9fe">Zentrale agent</text>
+  <text x="808" y="262" font-size="12" fill="#c4b5fd">does not do the work itself –</text>
+  <text x="808" y="279" font-size="12" fill="#c4b5fd">hands each task to the right topic</text>
+
+  <g font-size="14">
+    <rect x="790" y="330" width="350" height="56" rx="12" fill="#052e2b" stroke="#34d399" stroke-width="1.5"/>
+    <text x="808" y="363" font-weight="700" fill="#d1fae5">Jobs agent</text>
+    <text x="1122" y="363" font-size="12" fill="#6ee7b7" text-anchor="end">/srv/jobs</text>
+    <rect x="790" y="396" width="350" height="56" rx="12" fill="#052e2b" stroke="#34d399" stroke-width="1.5"/>
+    <text x="808" y="429" font-weight="700" fill="#d1fae5">News agent</text>
+    <text x="1122" y="429" font-size="12" fill="#6ee7b7" text-anchor="end">/srv/news</text>
+    <rect x="790" y="462" width="350" height="56" rx="12" fill="#052e2b" stroke="#34d399" stroke-width="1.5"/>
+    <text x="808" y="495" font-weight="700" fill="#d1fae5">Notes agent</text>
+    <text x="1122" y="495" font-size="12" fill="#6ee7b7" text-anchor="end">/srv/notes</text>
+  </g>
+  <!-- Weitergabe-Pfeil in Spalte 3 -->
+  <path d="M1105,288 L1105,326" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#pfeil)"/>
+  <text x="1095" y="312" font-size="11" fill="#c4b5fd" text-anchor="end">hand-over</text>
+
+  <!-- ===== Pfeile zwischen den Spalten ===== -->
+  <!-- Handy -> Bot -->
+  <path d="M272,240 L346,240" stroke="#60a5fa" stroke-width="2.5" fill="none" marker-end="url(#pfeilBlau)"/>
+  <text x="309" y="230" font-size="11" fill="#93c5fd" text-anchor="middle">message</text>
+  <!-- Bot -> Handy (Antwort) -->
+  <path d="M346,272 L274,272" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#pfeil)"/>
+  <text x="309" y="290" font-size="11" fill="#94a3b8" text-anchor="middle">reply</text>
+  <!-- Bot -> Agenten -->
+  <path d="M692,245 L786,245" stroke="#60a5fa" stroke-width="2.5" fill="none" marker-end="url(#pfeilBlau)"/>
+  <text x="739" y="235" font-size="11" fill="#93c5fd" text-anchor="middle">starts</text>
+  <!-- Agenten -> Freigabe -->
+  <path d="M788,500 C750,500 735,495 694,495" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#pfeilGelb)"/>
+  <text x="742" y="488" font-size="11" fill="#fcd34d" text-anchor="middle">risky step?</text>
+  <!-- Freigabe -> Handy-Knöpfe -->
+  <path d="M368,512 L256,512" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#pfeilGelb)"/>
+  <text x="312" y="504" font-size="11" fill="#fcd34d" text-anchor="middle">asks you</text>
+
+  <!-- ===== Unten: Ablauf in 4 Schritten ===== -->
+  <g font-size="13">
+    <rect x="40" y="590" width="260" height="96" rx="14" fill="#1e293b"/>
+    <circle cx="66" cy="616" r="13" fill="#3b82f6"/><text x="66" y="621" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+    <text x="88" y="621" font-weight="700" fill="#f8fafc">You write or speak</text>
+    <text x="56" y="648" fill="#94a3b8">a message in a topic –</text>
+    <text x="56" y="667" fill="#94a3b8">text, voice note or file</text>
+
+    <rect x="320" y="590" width="260" height="96" rx="14" fill="#1e293b"/>
+    <circle cx="346" cy="616" r="13" fill="#3b82f6"/><text x="346" y="621" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+    <text x="368" y="621" font-weight="700" fill="#f8fafc">The bot routes it</text>
+    <text x="336" y="648" fill="#94a3b8">to the agent of that topic,</text>
+    <text x="336" y="667" fill="#94a3b8">in that project's folder</text>
+
+    <rect x="600" y="590" width="260" height="96" rx="14" fill="#1e293b"/>
+    <circle cx="626" cy="616" r="13" fill="#fbbf24"/><text x="626" y="621" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">3</text>
+    <text x="648" y="621" font-weight="700" fill="#f8fafc">You stay in control</text>
+    <text x="616" y="648" fill="#94a3b8">anything risky needs</text>
+    <text x="616" y="667" fill="#94a3b8">your tap on Allow / Deny</text>
+
+    <rect x="880" y="590" width="280" height="96" rx="14" fill="#1e293b"/>
+    <circle cx="906" cy="616" r="13" fill="#34d399"/><text x="906" y="621" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">4</text>
+    <text x="928" y="621" font-weight="700" fill="#f8fafc">The answer comes back</text>
+    <text x="896" y="648" fill="#94a3b8">in the same topic – short,</text>
+    <text x="896" y="667" fill="#94a3b8">readable on the phone</text>
+  </g>
+</svg>

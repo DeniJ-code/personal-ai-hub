@@ -32,36 +32,28 @@ the user interface: every topic is one project, and I can talk to each agent lik
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    U["📱 Telegram group<br/>one topic per project"]
-    BOT["⚙️ bot.mjs<br/>Node.js service"]
-    W["🎙️ faster-whisper<br/>voice → text"]
-    CRON["⏰ cron scripts"]
+![How Telegram Agent Hub works](docs/architecture.svg)
 
-    subgraph AGENTS ["🤖 Claude Code agents – one folder each"]
-        direction LR
-        AZ["🧭 Zentrale<br/>router"]
-        A1["💼 Jobs"]
-        A2["📰 News"]
-        A3["📓 Notes"]
-    end
+### What happens when you send a message
 
-    MCP["🔐 MCP permission server"]
+| Step | Where | What happens |
+|---|---|---|
+| **1. You write** | 📱 Telegram topic | You send text, a voice note or a file into a topic, e.g. *💼 Jobs*. |
+| **2. The bot receives it** | ⚙️ `bin/bot.mjs` | The bot picks it up via long polling (no open port). Voice notes are turned into text locally with faster-whisper. |
+| **3. The right agent starts** | 🤖 `src/claude-lauf.mjs` | The topic decides the folder. The bot runs `claude -p` there and resumes the topic's session, so the agent remembers the conversation. |
+| **4. Zentrale hands over** | 🧭 router agent | Messages in *Zentrale* are not answered by a specialist. The router writes `WEITERGABE: jobs \| …` and the bot passes the task on automatically. |
+| **5. You approve risky steps** | 🔐 `src/freigabe-mcp.mjs` | Before deleting, pushing or installing, the agent asks the MCP approval server. You get **Allow / Deny** buttons in Telegram. Safe steps (reading, editing inside its own folder) run automatically. |
+| **6. The answer comes back** | 📱 same topic | Short and phone-friendly. A one-line log entry goes to the read-only *Overview* topic. |
 
-    U <-->|"long polling"| BOT
-    BOT --- W
-    CRON -->|"tg-melden"| BOT
-    BOT -->|"claude -p"| AGENTS
-    AGENTS -->|"risky step?"| MCP
-    MCP -->|"✅ / ❌ buttons"| U
-```
+### Running in the background
 
-1. A message in a topic starts the agent of that topic.
-2. The 🧭 Zentrale hands specialist tasks over to the right topic (`WEITERGABE`).
-3. Before a risky step the agent asks the MCP permission server, which shows ✅/❌ buttons in Telegram.
-
-No open port to the internet: the bot uses long polling, the permission server listens only on `127.0.0.1`.
+| Part | File | Job |
+|---|---|---|
+| ⏰ Scheduler | `src/erinnerungen.mjs`, `src/selbststart.mjs` | Reminders with buttons, scheduled agent runs (e.g. weekly news digest) |
+| 📋 Daily overview | `src/uebersicht.mjs` | Morning summary and evening report |
+| 🔑 Login watchdog | `src/anmeldung.mjs` | Warns 3 days before the Claude login expires |
+| 📣 Notifications | `bin/tg-melden` | Cron jobs post their results into the right topic |
+| 📤 Publishing | `src/instagram-post.mjs` | Preview → ✅ → publish via Instagram Graph API |
 
 ## Tech stack
 
