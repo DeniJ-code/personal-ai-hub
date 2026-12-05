@@ -18,7 +18,10 @@ the user interface: every topic is one project, and I can talk to each agent lik
 
 ![Zentrale hands a question over to the Jobs agent](docs/routing.png)
 
-<img src="docs/approval.png" alt="Approval buttons before a file is deleted" width="560">
+<p>
+  <img src="docs/approval.png" alt="Approval buttons before a file is deleted" width="49%">
+  <img src="docs/voice.png" alt="Voice note transcribed and answered" width="49%">
+</p>
 
 ## What it does
 
