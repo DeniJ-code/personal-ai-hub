@@ -14,6 +14,10 @@ I run several small AI projects on a VPS (job search, news digest, notes, a cont
 Opening a terminal for each of them was too slow – especially on my phone. So I turned a Telegram group into
 the user interface: every topic is one project, and I can talk to each agent like in a chat.
 
+## In action
+
+![Zentrale hands a question over to the Jobs agent](docs/routing.png)
+
 ## What it does
 
 | Feature | How it works |
