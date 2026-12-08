@@ -37,6 +37,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Daily overview** | Morning summary (tasks from TickTick, reminders, what happened since yesterday) and an evening report in a read-only 👁️ *Überblick* topic. |
 | **Publishing with approval** | The content agent never publishes. It drops a job file; the bot sends a preview with ✅/❌, and only after ✅ it publishes via the Instagram Graph API through a temporary Cloudflare quick tunnel. |
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
+| **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
 | **Script notifications** | Cron jobs report into topics with `bin/tg-melden`. |
 | **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. |
 

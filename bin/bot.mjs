@@ -17,7 +17,7 @@ import {
 } from "../src/zentrale.mjs";
 import { pruefe, knopf, parseErinnere, neueEinmalige, offeneEinmalige } from "../src/erinnerungen.mjs";
 import {
-  auftrag, neuesGespraech, setzeStark, istStark, alleZuruecksetzen, status,
+  auftrag, neuesGespraech, wahl, setzeWahl, MODELLE, AUFWAENDE, alleZuruecksetzen, status,
   starteFreigabeServer, freigabeKnopf, weitergabeKnopf,
 } from "../src/claude-lauf.mjs";
 import { pruefeAuftraege, neustartFaellig, neustartQuittieren } from "../src/auftragseingang.mjs";
@@ -128,19 +128,12 @@ async function nachricht(m) {
   if (befehl === "/status") {
     const s = status();
     await sende(t, `🤖 Bot läuft. ${wien().hhmm}\nClaude-Läufe: ${s.laufend} aktiv, ${s.wartend} wartend\n` +
-      `Dieses Topic: ${istStark(t) ? "Opus (/stark an)" : "Sonnet"}`);
+      `Dieses Topic: ${MODELLE[wahl(t).modell]} · ${AUFWAENDE[wahl(t).aufwand]}`);
     return;
   }
 
-  if (befehl === "/stark") {
-    const rest = text.slice(befehl.length).replace(/^@\w+/, "").trim();
-    if (rest) {
-      await auftrag(t, rest, m.message_id, { stark: true });
-    } else {
-      const an = !istStark(t);
-      setzeStark(t, an);
-      await sende(t, an ? "💪 Opus ist an für dieses Topic (bis /stark, /neu oder 04:00)." : "Zurück zu Sonnet.");
-    }
+  if (befehl === "/modell") {
+    await sende(t, modellText(t), { extra: { reply_markup: modellKnoepfe(t) } });
     return;
   }
 
@@ -252,6 +245,29 @@ function ramZeile() {
   return s.minFrei === undefined ? "" : `\n🖥️ RAM heute: min. ${s.minFrei} MB frei, Swap max. ${s.maxSwap} MB`;
 }
 
+// ---------- /modell: Modell + Aufwand pro Topic ----------
+function modellText(t) {
+  const w = wahl(t);
+  return `🧠 Modell für ${t.name}: ${MODELLE[w.modell]} · ${AUFWAENDE[w.aufwand]}\n(gilt bis /clear oder 04:00, dann wieder Sonnet · mittel)`;
+}
+function modellKnoepfe(t) {
+  const w = wahl(t);
+  const k = (text, an, data) => ({ text: an ? `${text} ✓` : text, callback_data: data });
+  return { inline_keyboard: [
+    Object.entries(MODELLE).map(([id, name]) => k(name, w.modell === id, `mo:modell:${id}`)),
+    Object.entries(AUFWAENDE).map(([id, name]) => k(name, w.aufwand === id, `mo:aufwand:${id}`)),
+  ] };
+}
+async function modellKnopf(cb, t) {
+  const [, art, wert] = cb.data.split(":");
+  if (art === "modell" && MODELLE[wert]) setzeWahl(t, { modell: wert });
+  else if (art === "aufwand" && AUFWAENDE[wert]) setzeWahl(t, { aufwand: wert });
+  else return "";
+  await api("editMessageText", { chat_id: CHAT_ID, message_id: cb.message.message_id, text: modellText(t),
+    reply_markup: modellKnoepfe(t) }).catch(() => {});
+  return `${MODELLE[wahl(t).modell]} · ${AUFWAENDE[wahl(t).aufwand]}`;
+}
+
 // ---------- Knöpfe ----------
 async function rueckruf(cb) {
   if (cb.from?.id !== OWNER) {
@@ -270,6 +286,9 @@ async function rueckruf(cb) {
       antwort = await instagramKnopf(cb);
     } else if (cb.data?.startsWith("p:")) {
       antwort = await pomodoroKnopf(cb);
+    } else if (cb.data?.startsWith("mo:")) {
+      const t = topicVonThread(cb.message?.message_thread_id);
+      if (t) antwort = await modellKnopf(cb, t);
     } else if (cb.data?.startsWith("m:")) {
       const t = topicVonThread(cb.message?.message_thread_id);
       if (t) antwort = await menuKnopf(cb, t);
@@ -383,7 +402,7 @@ await api("setMyCommands", {
   scope: { type: "chat", chat_id: CHAT_ID },
   commands: [
     { command: "clear", description: "Topic komplett leeren + neues Gespräch" },
-    { command: "stark", description: "Opus an/aus (oder: /stark <Frage>)" },
+    { command: "modell", description: "Modell wählen: Sonnet/Opus · mittel/hoch" },
     { command: "erinnere", description: "/erinnere 17:00 Text" },
     { command: "erinnerungen", description: "Offene Erinnerungen" },
     { command: "status", description: "Läuft der Bot?" },

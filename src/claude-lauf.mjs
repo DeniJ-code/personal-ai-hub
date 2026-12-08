@@ -28,8 +28,14 @@ export function neuesGespraech(t) {
   delete alle[t.schluessel];
   speichere(datei(t), alle);
 }
-export function setzeStark(t, an) { setzeSitzung(t, { stark: an }); }
-export function istStark(t) { return !!sitzung(t).stark; }
+// Modell und Aufwand pro Topic (/modell). Standard Sonnet · mittel; Reset nachts (alleZuruecksetzen) und bei /clear.
+export const MODELLE = { sonnet: "Sonnet", opus: "Opus" };
+export const AUFWAENDE = { medium: "mittel", high: "hoch" };
+export function wahl(t) {
+  const s = sitzung(t);
+  return { modell: MODELLE[s.modell] ? s.modell : "sonnet", aufwand: AUFWAENDE[s.aufwand] ? s.aufwand : "medium" };
+}
+export function setzeWahl(t, werte) { setzeSitzung(t, werte); }
 export function alleZuruecksetzen() {
   speichere("sitzungen.json", {});
 }
@@ -251,7 +257,7 @@ function weiter() {
   }
 }
 
-function claudeAufruf(t, text, { resume, modell, ordner = null, beiEreignis = () => {} }) {
+function claudeAufruf(t, text, { resume, modell, aufwand = "medium", ordner = null, beiEreignis = () => {} }) {
   const mcp = {
     mcpServers: {
       freigabe: {
@@ -265,6 +271,7 @@ function claudeAufruf(t, text, { resume, modell, ordner = null, beiEreignis = ()
     "-p", text,
     "--output-format", "stream-json", "--verbose", "--include-partial-messages",
     "--model", modell,
+    "--effort", aufwand,
     "--permission-prompt-tool", "mcp__freigabe__frage",
     "--mcp-config", JSON.stringify(mcp),
     "--append-system-prompt", anweisung(t),
@@ -385,19 +392,21 @@ async function fuehreAus(job) {
   }).catch(() => {});
   tippen();
   const tippTimer = setInterval(tippen, 4500);
-  const modell = stark || istStark(t) ? "opus" : "sonnet";
+  const w = wahl(t);
+  const modell = stark ? "opus" : w.modell;
+  const aufwand = w.aufwand;
   const start = Date.now();
   let live = liveAnzeige(t, messageId);
 
   try {
     let s = sitzung(t);
-    let r = await claudeAufruf(t, text, { resume: s.id, modell, ordner, beiEreignis: live.ereignis });
+    let r = await claudeAufruf(t, text, { resume: s.id, modell, aufwand, ordner, beiEreignis: live.ereignis });
     // Sitzung nicht mehr vorhanden → einmal frisch versuchen
     if (s.id && (!r.json || r.json.is_error) && /session|conversation/i.test(r.err + r.out + (r.json?.result || ""))) {
       await live.weg();
       live = liveAnzeige(t, messageId);
       neuesGespraech(t);
-      r = await claudeAufruf(t, text, { resume: null, modell, ordner, beiEreignis: live.ereignis });
+      r = await claudeAufruf(t, text, { resume: null, modell, aufwand, ordner, beiEreignis: live.ereignis });
     }
     // Kurze Störung (Netz, Absturz)? Einmal nach 30 s wiederholen – nicht bei Abo-Limit oder Zeitüberschreitung
     const fehlgeschlagen = !r.json || r.json.is_error || !r.json.result;
@@ -407,7 +416,7 @@ async function fuehreAus(job) {
       await live.weg();
       await new Promise((ok) => setTimeout(ok, 30000));
       live = liveAnzeige(t, messageId);
-      r = await claudeAufruf(t, text, { resume: sitzung(t).id, modell, ordner, beiEreignis: live.ereignis });
+      r = await claudeAufruf(t, text, { resume: sitzung(t).id, modell, aufwand, ordner, beiEreignis: live.ereignis });
     }
     clearInterval(tippTimer);
 
@@ -416,7 +425,7 @@ async function fuehreAus(job) {
       if (r.json.session_id) setzeSitzung(t, { id: r.json.session_id });
       const { text: antwort, weitergaben } = weitergabenHerausziehen(t, r.json.result);
       const id = await live.fertig(antwort || "✔️");
-      await ueberblick(t.schluessel, `Antwort gesendet (${modell}, ${sek} s)`, { messageId: id });
+      await ueberblick(t.schluessel, `Antwort gesendet (${modell} · ${aufwand}, ${sek} s)`, { messageId: id });
       for (const w of weitergaben) {
         await sende(t, `➡️ an ${topic(w.ziel).name} weitergegeben`).catch(() => {});
         await weitergeben(w);
