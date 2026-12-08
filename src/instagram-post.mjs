@@ -56,9 +56,9 @@ function lauf(befehl, args, { zeit = 300000 } = {}) {
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- Auftrag prüfen ----------
-function pruefeAuftrag(id) {
+function pruefeAuftrag(id, basis = AUSGANG, name = "auftrag.json") {
   if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(id)) throw new Error("Ordnername ungültig (nur a-z, 0-9, -, max. 48)");
-  const datei = join(AUSGANG, id, "auftrag.json");
+  const datei = join(basis, id, name);
   const roh = readFileSync(datei);
   const a = JSON.parse(roh.toString("utf8"));
   const typ = a.typ;
@@ -85,7 +85,8 @@ function pruefeAuftrag(id) {
   }
   const h = createHash("sha256").update(roh);
   for (const p of medien) h.update(readFileSync(p));
-  return { typ, caption, medien, archiv: a.archiv ? String(a.archiv) : "", test: a.test === true, abdruck: h.digest("hex") };
+  return { typ, caption, medien, archiv: a.archiv ? String(a.archiv) : "", test: a.test === true,
+    ohneBilder: a.ohne_bilder === true, knopf: a.knopf !== false, abdruck: h.digest("hex") };
 }
 
 // ---------- Vorschau ----------
@@ -111,25 +112,7 @@ async function vorschauBilder(a, tmp) {
   return [bild];
 }
 
-export async function pruefeInstagramAusgang() {
-  if (!existsSync(AUSGANG)) return;
-  const zustand = lade(ZUSTAND, {});
-  const t = topic("instagram");
-  for (const id of readdirSync(AUSGANG).sort()) {
-    if (!existsSync(join(AUSGANG, id, "auftrag.json"))) continue;
-    const z = zustand[id];
-    if (z && z.status !== "wartet") continue;
-    let a;
-    try {
-      a = pruefeAuftrag(id);
-    } catch (e) {
-      if (z?.fehlerText === e.message) continue;
-      zustand[id] = { status: "wartet", fehlerText: e.message };
-      speichere(ZUSTAND, zustand);
-      await sende(t, `❗ Auftrag ausgang/${id} ist ungültig: ${e.message}`, { laut: true });
-      continue;
-    }
-    if (z?.abdruck === a.abdruck) continue; // Vorschau für genau diese Fassung ist schon da
+async function zeigeMedien(t, a, id) {
     const tmp = join(STATE, "ig-tmp", "vorschau-" + id);
     mkdirSync(tmp, { recursive: true });
     try {
@@ -149,6 +132,28 @@ export async function pruefeInstagramAusgang() {
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
+}
+
+export async function pruefeInstagramAusgang() {
+  if (!existsSync(AUSGANG)) return;
+  const zustand = lade(ZUSTAND, {});
+  const t = topic("instagram");
+  for (const id of readdirSync(AUSGANG).sort()) {
+    if (!existsSync(join(AUSGANG, id, "auftrag.json"))) continue;
+    const z = zustand[id];
+    if (z && z.status !== "wartet") continue;
+    let a;
+    try {
+      a = pruefeAuftrag(id);
+    } catch (e) {
+      if (z?.fehlerText === e.message) continue;
+      zustand[id] = { status: "wartet", fehlerText: e.message };
+      speichere(ZUSTAND, zustand);
+      await sende(t, `❗ Auftrag ausgang/${id} ist ungültig: ${e.message}`, { laut: true });
+      continue;
+    }
+    if (z?.abdruck === a.abdruck) continue; // Vorschau für genau diese Fassung ist schon da
+    if (!a.ohneBilder) await zeigeMedien(t, a, id);
     const art = { bild: "Bild", karussell: `Karussell (${a.medien.length} Slides)`, reel: "Reel" }[a.typ];
     const kopf = a.test
       ? `🧪 TEST für ${art} – wird NICHT veröffentlicht (prüft nur, ob Instagram die Dateien abholen kann).`
@@ -165,6 +170,60 @@ export async function pruefeInstagramAusgang() {
     speichere(ZUSTAND, zustand);
     log("Vorschau gesendet", id);
   }
+}
+
+// ---------- Vorschau zum Ansehen (seit 08.12.2026) ----------
+// Das Instagram-Topic legt am Ende einer Besprechung <Ordner>/vorschau/<id>/vorschau.json ab (gleiches Format
+// wie auftrag.json). Der Bot zeigt Medien + Caption. Mit "knopf": true (Standard) kommt „📤 К публикации“: Der Knopf
+// legt ausgang/<id>/auftrag.json an (ohne Bilder noch einmal zu schicken) → dort folgt das normale ✅ Veröffentlichen.
+// "knopf": false = nur ansehen (z. B. Zwischenstand).
+const VORSCHAU = join(IG, "vorschau");
+const VORSCHAU_ZUSTAND = "instagram-vorschau.json";
+
+export async function pruefeInstagramVorschau() {
+  if (!existsSync(VORSCHAU)) return;
+  const zustand = lade(VORSCHAU_ZUSTAND, {});
+  const t = topic("instagram");
+  for (const id of readdirSync(VORSCHAU).sort()) {
+    if (!existsSync(join(VORSCHAU, id, "vorschau.json"))) continue;
+    let a;
+    try {
+      a = pruefeAuftrag(id, VORSCHAU, "vorschau.json");
+    } catch (e) {
+      if (zustand[id]?.fehlerText === e.message) continue;
+      zustand[id] = { fehlerText: e.message };
+      speichere(VORSCHAU_ZUSTAND, zustand);
+      await sende(t, `❗ vorschau/${id} ist ungültig: ${e.message}`, { laut: true });
+      continue;
+    }
+    if (zustand[id]?.abdruck === a.abdruck) continue;
+    await zeigeMedien(t, a, id);
+    const art = { bild: "Bild", karussell: `Karussell (${a.medien.length} Slides)`, reel: "Reel" }[a.typ];
+    await sende(t, `👀 Vorschau: ${art}\n\nCaption:\n${a.caption || "(leer)"}`, {
+      laut: true,
+      extra: a.knopf ? { reply_markup: { inline_keyboard: [[{ text: "📤 К публикации", callback_data: `igv:pub:${id}` }]] } } : {},
+    });
+    zustand[id] = { abdruck: a.abdruck, zeit: new Date().toISOString() };
+    speichere(VORSCHAU_ZUSTAND, zustand);
+    log("Ansicht gesendet", id);
+  }
+}
+
+export async function instagramVorschauKnopf(cb) {
+  const id = String(cb.data).split(":")[2] || "";
+  let a;
+  try { a = pruefeAuftrag(id, VORSCHAU, "vorschau.json"); } catch (e) { return "Vorschau nicht mehr gültig"; }
+  const z = lade(VORSCHAU_ZUSTAND, {})[id];
+  if (z?.abdruck !== a.abdruck) return "Es gibt schon eine neuere Vorschau";
+  const roh = JSON.parse(readFileSync(join(VORSCHAU, id, "vorschau.json"), "utf8"));
+  delete roh.knopf;
+  mkdirSync(join(AUSGANG, id), { recursive: true });
+  writeFileSync(join(AUSGANG, id, "auftrag.json"), JSON.stringify({ ...roh, test: false, ohne_bilder: true }, null, 2) + "\n");
+  const ausgang = lade(ZUSTAND, {});
+  if (ausgang[id] && ausgang[id].status !== "wartet") { delete ausgang[id]; speichere(ZUSTAND, ausgang); }
+  await api_entferneKnoepfe(cb);
+  pruefeInstagramAusgang().catch((e) => log("Ausgang", e.message));
+  return "Gleich kommt ✅ Veröffentlichen";
 }
 
 // ---------- Veröffentlichen ----------

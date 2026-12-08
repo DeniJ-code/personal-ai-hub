@@ -35,6 +35,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Files & photos** | Files sent to a topic land in that topic's inbox and are passed to the agent. |
 | **Reminders & scheduled runs** | Reminders with buttons (`config/erinnerungen.json`) and scheduled agent runs (`config/selbststarts.json`), e.g. a weekly news digest every Saturday. |
 | **Daily overview** | Morning summary (tasks from TickTick, reminders, what happened since yesterday) and an evening report in a read-only 👁️ *Überblick* topic. |
+| **Preview before publishing** | When a post is finished, the content agent drops `vorschau/<id>/vorschau.json`; the bot shows slides + caption with one button “📤 To publishing”, which starts the ✅ flow. |
 | **Publishing with approval** | The content agent never publishes. It drops a job file; the bot sends a preview with ✅/❌, and only after ✅ it publishes via the Instagram Graph API through a temporary Cloudflare quick tunnel. |
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
 | **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
