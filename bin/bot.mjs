@@ -48,7 +48,8 @@ async function nachricht(m) {
   if (!m.is_topic_message) {
     await api("deleteMessage", { chat_id: CHAT_ID, message_id: m.message_id }).catch(() => {});
     const h = await api("sendMessage", { chat_id: CHAT_ID, text: "Bitte in 🧭 Zentrale schreiben.", disable_notification: true }).catch(() => null);
-    if (h) setTimeout(() => api("deleteMessage", { chat_id: CHAT_ID, message_id: h.message_id }).catch(() => {}), 10000);
+    if (h) setTimeout(() => api("deleteMessage", { chat_id: CHAT_ID, message_id: h.message_id })
+      .catch(() => {}).finally(() => api("hideGeneralForumTopic", { chat_id: CHAT_ID }).catch(() => {})), 10000);
     return;
   }
   const t = topicVonThread(m.message_thread_id);
@@ -404,6 +405,8 @@ for (const [schluessel, t] of Object.entries(TOPICS)) {
   }
 }
 
+// Hide "General" (Telegram shows it again e.g. after messages there)
+await api("hideGeneralForumTopic", { chat_id: CHAT_ID }).catch(() => {});
 await ueberblick(null, "🤖 Bot gestartet", { wichtig: true });
 takt();
 zuhoeren();
