@@ -43,7 +43,12 @@ export async function pruefeAuftraege() {
       await ueberblick(null, `Auftrag von außen verworfen (Ziel „${ziel}“)`, { fehler: true });
       continue;
     }
-    await weitergeben({ ziel, auftrag: text }, "🗂️ Terminal");
+    // Optional: Ordner, die das Topic für diesen Auftrag zusätzlich LESEN darf (--add-dir).
+    // Nur absolute, existierende Ordner unter /srv/.
+    const lesen = [].concat(a.lesen || []).map(String).filter((o) => {
+      try { return /^\/srv\/[^.]/.test(o) && !o.includes("..") && statSync(o).isDirectory(); } catch { return false; }
+    }).slice(0, 5);
+    await weitergeben({ ziel, auftrag: text, lesen }, "🗂️ Terminal");
   }
 }
 

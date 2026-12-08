@@ -180,11 +180,12 @@ function weitergabenHerausziehen(t, text) {
 
 // Auftrag direkt an ein Fach-Topic geben (seit 25.11.2026 automatisch, ohne Knopf).
 // von = wer ihn schickt (Zentrale-Topic oder ein Terminal über bin/auftrag).
-export async function weitergeben({ ziel, auftrag: text }, von = "🧭 Zentrale") {
+export async function weitergeben({ ziel, auftrag: text, lesen = [] }, von = "🧭 Zentrale") {
   const zt = topic(ziel);
-  const nachricht = await sende(zt, `📨 Auftrag aus der ${von}:\n${text}`);
+  const zusatz = lesen.length ? `\n📂 Lesen erlaubt: ${lesen.join(", ")}` : "";
+  const nachricht = await sende(zt, `📨 Auftrag aus der ${von}:\n${text}${zusatz}`);
   await ueberblick(ziel, `Auftrag aus der ${von} übernommen`, { messageId: nachricht });
-  await auftrag(zt, text, nachricht);
+  await auftrag(zt, text, nachricht, { ordner: lesen.length ? lesen : null });
 }
 
 // alte Vorschläge mit Knopf (vor dem 25.11.2026) funktionieren weiter
@@ -266,7 +267,8 @@ function claudeAufruf(t, text, { resume, modell, ordner = null, beiEreignis = ()
   const erlaubt = erlaubteWerkzeuge(t);
   if (erlaubt.length) args.push("--allowedTools", erlaubt.join(","));
   if (resume) args.push("--resume", resume);
-  if (ordner) args.push("--add-dir", ordner); // Eingangsordner für geschickte Dateien
+  // Eingangsordner für geschickte Dateien bzw. Lese-Ordner aus einem Auftrag von außen (auch mehrere)
+  for (const o of [].concat(ordner || [])) args.push("--add-dir", o);
 
   const env = { ...process.env, TZ: "Europe/Vienna" };
   for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN"]) delete env[k];

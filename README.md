@@ -38,6 +38,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Publishing with approval** | The content agent never publishes. It drops a job file; the bot sends a preview with ✅/❌, and only after ✅ it publishes via the Instagram Graph API through a temporary Cloudflare quick tunnel. |
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
 | **Script notifications** | Cron jobs report into topics with `bin/tg-melden`. |
+| **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. |
 
 ## Architecture
 
@@ -111,6 +112,7 @@ Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Daru
 - Die 🧭 Zentrale verteilt Aufgaben automatisch an das richtige Topic
 - Riskante Schritte nur nach ✅ in Telegram (eigener MCP-Freigabe-Server), harmlose laufen automatisch
 - Sprachnachrichten werden lokal mit Whisper in Text umgewandelt (Deutsch/Russisch)
+- Aufträge aus dem Terminal (`bin/auftrag`), auf Wunsch mit zusätzlichem Leseordner nur für diesen Auftrag (`--lesen`)
 - Erinnerungen mit Knöpfen, geplante Agenten-Läufe, Morgenübersicht und Tagesbilanz
 - Instagram-Posts erst nach Vorschau und ✅ veröffentlichen
 - Anmelde-Wächter: warnt 3 Tage bevor die 30-Tage-Anmeldung von Claude abläuft

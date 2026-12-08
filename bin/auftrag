@@ -3,6 +3,7 @@
 # schreibt „📨 Auftrag von außen“ ins Topic und lässt den Agenten dort arbeiten.
 #   bin/auftrag jobs "Suche neue Junior-Stellen in Wien"
 #   bin/auftrag neustart          → Bot startet neu, sobald kein Claude-Lauf aktiv ist (ohne sudo)
+#   bin/auftrag --lesen /srv/… <topic> "…"  → Topic darf diesen Ordner für den Auftrag zusätzlich lesen (mehrfach möglich)
 # Erlaubt: alle Topics aus config/topics.json (der Bot prüft das Ziel beim Abholen).
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)/auftraege"
@@ -15,6 +16,8 @@ if [[ "${1:-}" == "neustart" ]]; then
   echo "Neustart angefordert (passiert innerhalb von ~30 s, wenn kein Claude-Lauf aktiv ist)."
   exit 0
 fi
+lesen=()
+while [[ "${1:-}" == "--lesen" ]]; do lesen+=("$(realpath "$2")"); shift 2; done
 if [[ $# -lt 2 ]]; then
   echo "Aufruf: bin/auftrag <topic> \"<Auftrag>\"   oder   bin/auftrag neustart" >&2
   exit 1
@@ -22,7 +25,7 @@ fi
 ziel="$1"; shift
 [[ "$ziel" =~ ^[a-z0-9_-]+$ ]] || { echo "Ungültiger Topic-Name: $ziel" >&2; exit 1; }
 datei="$DIR/$(date +%s%N)-$ziel.json"
-python3 -c 'import json,sys; json.dump({"ziel":sys.argv[1],"auftrag":sys.argv[2]}, open(sys.argv[3],"w",encoding="utf-8"), ensure_ascii=False)' "$ziel" "$*" "$datei.tmp"
+python3 -c 'import json,sys; json.dump({"ziel":sys.argv[1],"auftrag":sys.argv[2],"lesen":sys.argv[4:]}, open(sys.argv[3],"w",encoding="utf-8"), ensure_ascii=False)' "$ziel" "$*" "$datei.tmp" "${lesen[@]}"
 chmod 600 "$datei.tmp"
 mv "$datei.tmp" "$datei"
 echo "Auftrag an $ziel abgelegt."
