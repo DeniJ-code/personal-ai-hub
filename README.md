@@ -29,7 +29,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 |---|---|
 | **One topic = one agent** | Each topic is mapped to a folder (`config/topics.json`). A message starts `claude -p` in that folder and the session is resumed, so the agent remembers the conversation. |
 | **Router agent** | The 🧭 *Zentrale* topic does not do specialist work itself. It hands tasks to the right topic with a `WEITERGABE: <topic> \| <task>` line, which the bot forwards automatically. |
-| **Human in the loop** | Risky tool calls (deleting, pushing, installing, writing outside the folder) go through a small **MCP permission server**. The bot shows ✅/❌ buttons in Telegram and waits for my answer (no answer in 15 min = no). |
+| **Human in the loop** | Risky tool calls (deleting, pushing, installing, writing outside the folder) go through a small **MCP permission server**. The bot shows ✅/❌ buttons in Telegram and waits for my answer (no answer in 15 min = no). While an approval is waiting, the agent's own 15-minute run limit is paused. |
 | **Auto-approval for safe steps** | Read-only commands and edits inside the agent's own sandboxed folder run without a button (`src/auto-freigabe.mjs`), so I don't have to tap 15 times. |
 | **Voice messages** | Voice notes are transcribed locally with `faster-whisper` (German + Russian, also mixed) and sent to the agent as text. |
 | **Files & photos** | Files sent to a topic land in that topic's inbox and are passed to the agent. |

@@ -76,6 +76,8 @@ const LIMIT = /usage limit|rate limit|quota|limit reached|hit your limit|5-hour 
 // ---------- Freigabe-Server (nur 127.0.0.1) ----------
 const GEHEIM = randomBytes(24).toString("hex");
 const offeneFreigaben = new Map(); // id → { aufloesen, timer, t, werkzeug }
+// Running Claude runs per topic: their time limit stands still while an approval waits for the user.
+const laufUhren = new Map(); // topic → { pause(), weiter() }
 const letzteFreigabe = new Map(); // Topic → Zeitpunkt der letzten Knopf-Nachricht (für die Antwort-Position)
 let PORT = 0;
 
@@ -118,11 +120,14 @@ export function starteFreigabeServer() {
               { text: "❌ Nein", callback_data: `f:nein:${id}` },
             ]] } },
           });
+          const uhr = laufUhren.get(t.schluessel);
+          uhr?.pause();
           const ergebnis = await new Promise((aufloesen) => {
             const timer = setTimeout(() => aufloesen({ erlaubt: false, grund: "Keine Antwort in 15 Minuten.", abgelaufen: true }), FREIGABE_MS);
             offeneFreigaben.set(id, { aufloesen, timer, t, werkzeug, nachricht });
           });
           offeneFreigaben.delete(id);
+          uhr?.weiter();
           if (ergebnis.abgelaufen) {
             await api("editMessageText", {
               chat_id: CHAT_ID, message_id: nachricht,
@@ -289,9 +294,16 @@ function claudeAufruf(t, text, { resume, modell, ordner = null, beiEreignis = ()
       }
     });
     kind.stderr.on("data", (d) => (err += d));
-    const timer = setTimeout(() => kind.kill("SIGTERM"), TIMEOUT_MS);
+    // Time limit that pauses while approvals are open
+    let restZeit = TIMEOUT_MS, start = Date.now(), timer = setTimeout(() => kind.kill("SIGTERM"), restZeit), pausen = 0;
+    const uhr = {
+      pause() { if (pausen++ === 0) { clearTimeout(timer); restZeit -= Date.now() - start; } },
+      weiter() { if (pausen > 0 && --pausen === 0) { start = Date.now(); timer = setTimeout(() => kind.kill("SIGTERM"), Math.max(restZeit, 60_000)); } },
+    };
+    laufUhren.set(t.schluessel, uhr);
     kind.on("close", (code) => {
       clearTimeout(timer);
+      if (laufUhren.get(t.schluessel) === uhr) laufUhren.delete(t.schluessel);
       if (!json && puffer.trim()) { try { const ev = JSON.parse(puffer); if (ev.type === "result") json = ev; } catch { rest += puffer; } }
       fertig({ code, json, err: err.slice(-1500), out: rest.slice(-1500) });
     });
