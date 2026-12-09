@@ -117,6 +117,8 @@ export function starteFreigabeServer() {
             return;
           }
           letzteFreigabe.set(t.schluessel, Date.now());
+          // For tuning auto-approval later: log what needed a button (protocol only)
+          protokolliere({ quelle: t.schluessel, ereignis: `Knopf nötig: ${tool_name} ${kurz(tool_name, input).slice(0, 140)}` });
           const id = randomBytes(6).toString("hex");
           const werkzeug = String(tool_name).replace(/^mcp__claude_ai_/, "").replace(/__/g, " › ");
           const nachricht = await sende(t, `🔐 Freigabe nötig: ${werkzeug}\n${kurz(tool_name, input)}`, {

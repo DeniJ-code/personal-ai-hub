@@ -93,7 +93,7 @@ const KNOPF_IMMER = [
   /\b(npm|pnpm|yarn|pip3?|uv|apt|apt-get|brew|cargo|gem)\s+(install|i|add|update|upgrade|remove|uninstall)\b/, // Installieren
   /\b(rm|rmdir|unlink|truncate)\b/, /-delete\b/, /os\.remove|shutil\.rmtree|rmSync|unlinkSync|\.unlink\(/, // JEDES Löschen per Knopf
   /bild\.py|api\.openai\.com|OPENAI_API_KEY/,                                                  // kostet Geld
-  /\.env\b|\.claude\/|CLAUDE\.md|AGENTS\.md|\.git\/|\.mcp\.json|\.ssh|\.config\/|credentials|telegram-zentrale/, // Geheimnisse, Regeln, Bot
+  /\.env\b|\.claude\/|CLAUDE\.md|AGENTS\.md|\.git\/|\.mcp\.json|\.ssh|\.config\/|credentials|telegram-zentrale(?!\/sprache\/)/, // Geheimnisse, Regeln, Bot
 ];
 const GIT_OK = new Set(["status", "diff", "log", "show", "ls-files", "rev-parse", "blame", "add", "commit", "mv",
   "grep", "check-ignore", "shortlog", "describe", "cat-file", "ls-tree", "branch", "tag", "stash"]);
@@ -126,17 +126,29 @@ const FIND_VERBOTEN = /^-(delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fl
 const GIT_LESEN = new Set(["status", "diff", "log", "show", "ls-files", "rev-parse", "blame"]);
 const GIT_SCHREIBEN = new Set(["add", "commit"]);
 
+// Seit 09.12.2026 (less approval clicks): im "ordner"-Modus auch Ordner anlegen, kopieren, verschieben – nur im Ordner
+const ORDNER_SCHREIBEN = new Set(["mkdir", "cp", "mv", "touch"]);
+
 function befehlOk(w, ordner, darfSchreiben) {
-  // Jeder Pfad im Befehl muss im Topic-Ordner liegen
-  for (const x of w.slice(1)) {
+  const [cmd, ...args] = w;
+  const nurLesen = NUR_LESEN.has(cmd) || cmd === "find" || cmd === "sed" || cmd === "cd" ||
+    (cmd === "git" && GIT_LESEN.has(args.find((a) => !a.startsWith("-") && a !== "--no-pager") || ""));
+  for (const x of args) {
     const wert = x.includes("=") && x.startsWith("-") ? x.split("=").slice(1).join("=") : x;
     if (wert === "/dev/null") continue;
     if (wert.startsWith("/") || wert.startsWith("~") || wert.split("/").includes("..")) {
       const p = echterPfad(wert.replace(/^~/, "/nicht-erlaubt"), ordner);
-      if (!p || !innerhalb(p, ordner)) return false;
+      if (!p) return false;
+      // Lesen überall (außer Geheimnisse), Schreiben nur im eigenen Ordner
+      if (nurLesen ? geheim(p) : !innerhalb(p, ordner)) return false;
+      if (!nurLesen && geschuetzt(p)) return false;
     }
   }
-  const [cmd, ...args] = w;
+  if (ORDNER_SCHREIBEN.has(cmd)) {
+    if (!darfSchreiben) return false;
+    // relative Pfade liegen im Ordner (cd nur innerhalb erlaubt); geschützte Namen nie
+    return args.every((a) => a.startsWith("-") ? /^-(p|r|R|v|n|i)+$/.test(a) : !geschuetzt(echterPfad(a, ordner) || "/x/.git"));
+  }
   if (cmd === "cd") return args.length === 1 && args[0] !== "-";
   if (NUR_LESEN.has(cmd)) return true;
   if (cmd === "find") return !args.some((a) => FIND_VERBOTEN.test(a));
