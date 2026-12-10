@@ -8,12 +8,6 @@ with a short reason, a price hint and a ready-to-send reply draft. Buttons track
 
 *Deutsche Version weiter unten.* 🇩🇪
 
-## Why
-
-I want my first small paying clients. In Austria, unsolicited advertising e-mails and calls to companies need prior
-consent (§ 174 TKG 2021), so cold outreach is off the table. The radar only looks for people who **ask for help
-themselves**, and it never sends anything: it suggests, I decide and reply.
-
 ## How it works
 
 ```
