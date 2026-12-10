@@ -42,6 +42,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
 | **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
 | **Switch topics off** | `/deaktivieren` pauses a topic (no chat, no scheduled runs), `/aktivieren` turns it back on. Cron scripts check it with `bin/topic-aktiv <topic> \|\| exit 0`. |
+| **Lead status buttons** | The [lead radar](../lead-radar/) posts each freelance lead with buttons (✉️ replied · 💬 got an answer · ✅ order · ❌ not a fit). The bot handles `ld:` callbacks in `src/lead-knopf.mjs`, saves the status and marks the chosen button. |
 | **Script notifications** | Cron jobs report into topics with `bin/tg-melden`. |
 | **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. |
 
@@ -84,7 +85,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 ```
 bin/        bot.mjs (main loop), tg-melden (notify from scripts), auftrag (send a task from the terminal)
 src/        claude-lauf.mjs (agent runs + approval), freigabe-mcp.mjs (MCP permission server),
-            auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, instagram-post.mjs
+            auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, instagram-post.mjs, lead-knopf.mjs
 sprache/    transkribiere.py (voice → text)
 konto/      Telethon scripts for /clear
 config/     *.example.json – copy to *.json and adapt
@@ -122,6 +123,7 @@ Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Daru
 - Instagram-Posts erst nach Vorschau und ✅ veröffentlichen
 - Anmelde-Wächter: warnt 3 Tage bevor die 30-Tage-Anmeldung von Claude abläuft
 - Topics mit `/deaktivieren` pausieren und mit `/aktivieren` wieder einschalten (Skripte prüfen das mit `bin/topic-aktiv`)
+- Status-Knöpfe für Aufträge aus dem Lead-Radar (`src/lead-knopf.mjs`)
 - Skripte melden sich mit `bin/tg-melden` im passenden Topic
 
 **Was ich dabei gelernt habe:** Agenten über die Claude-Code-CLI steuern, ein eigenes MCP-Werkzeug bauen,

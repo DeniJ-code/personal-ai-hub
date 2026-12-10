@@ -1,0 +1,9 @@
+{
+  "name": "lead-radar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/anfrage.test.mjs test/bekannt.test.mjs test/rang.test.mjs test/bewertung.test.mjs test/nachricht.test.mjs test/lead-knopf.test.mjs",
+    "test:alle": "node --test   # braucht vorher bin/fixtures-holen.sh"
+  }
+}

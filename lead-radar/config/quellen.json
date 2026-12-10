@@ -1,0 +1,22 @@
+{
+  "freelancer_at": {
+    "aktiv": true,
+    "urls": [
+      "https://freelancer.at/auftraege/design-en-multimedia/webdesign/Wien",
+      "https://freelancer.at/auftraege/design-en-multimedia/webdesign"
+    ]
+  },
+  "freebeen": {
+    "aktiv": true,
+    "urls": [
+      "https://freebeen.com/?title=webdesign",
+      "https://freebeen.com/?title=homepage"
+    ]
+  },
+  "willhaben": {
+    "aktiv": false,
+    "urls": [
+      "https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz?keyword=webdesigner"
+    ]
+  }
+}

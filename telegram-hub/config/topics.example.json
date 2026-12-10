@@ -5,7 +5,12 @@
     "sprache": "de",
     "modus": "chat",
     "freigabe": "ordner",
-    "menu": [["🕑 Letzte 24 h", "Was ist in den letzten 24 Stunden in allen Bereichen passiert? Kurz."]]
+    "menu": [
+      [
+        "🕑 Letzte 24 h",
+        "Was ist in den letzten 24 Stunden in allen Bereichen passiert? Kurz."
+      ]
+    ]
   },
   "ueberblick": {
     "name": "👁️ Überblick",
@@ -21,7 +26,12 @@
     "modus": "chat",
     "freigabe": "ordner",
     "zustaendig": "Stellen/Bewerbungen/Anschreiben",
-    "menu": [["🏆 Top 5 der Woche", "Zeig mir kurz die Top 5 aus dem aktuellen Wochenbericht, mit Link."]]
+    "menu": [
+      [
+        "🏆 Top 5 der Woche",
+        "Zeig mir kurz die Top 5 aus dem aktuellen Wochenbericht, mit Link."
+      ]
+    ]
   },
   "news": {
     "name": "📰 News",
@@ -30,8 +40,15 @@
     "modus": "chat",
     "freigabe": "ordner",
     "zustaendig": "Nachrichten/News",
-    "werkzeuge": ["WebFetch"],
-    "menu": [["📰 Latest digest", "Show the latest digest from digests.md, short."]]
+    "werkzeuge": [
+      "WebFetch"
+    ],
+    "menu": [
+      [
+        "📰 Latest digest",
+        "Show the latest digest from digests.md, short."
+      ]
+    ]
   },
   "lernen": {
     "name": "🎓 Lernen",
@@ -40,7 +57,12 @@
     "modus": "chat",
     "freigabe": "ordner",
     "zustaendig": "Lernen/Kurse/Prüfungen",
-    "menu": [["📚 Was steht an?", "Welche Prüfungen und Abgaben stehen in den nächsten 2 Wochen an?"]]
+    "menu": [
+      [
+        "📚 Was steht an?",
+        "Welche Prüfungen und Abgaben stehen in den nächsten 2 Wochen an?"
+      ]
+    ]
   },
   "notizen": {
     "name": "📓 Notizen",
@@ -49,9 +71,16 @@
     "modus": "chat",
     "freigabe": "lesen",
     "zustaendig": "Notizen/Wissen",
-    "werkzeuge": ["Edit(//srv/notizen/raw/**)"],
+    "werkzeuge": [
+      "Edit(//srv/notizen/raw/**)"
+    ],
     "anweisung": "Neue Notizen legst du ohne Nachfrage nur als raw/JJJJ-MM-TT-name.md an. Bestehende Notizen änderst du nur auf ausdrücklichen Wunsch.",
-    "menu": [["📝 Letzte Notizen", "Welche Notizen wurden in den letzten 7 Tagen angelegt oder geändert? Kurz."]]
+    "menu": [
+      [
+        "📝 Letzte Notizen",
+        "Welche Notizen wurden in den letzten 7 Tagen angelegt oder geändert? Kurz."
+      ]
+    ]
   },
   "instagram": {
     "name": "📸 Instagram",
@@ -61,6 +90,26 @@
     "freigabe": "ordner",
     "zustaendig": "Instagram/Posts/Content",
     "anweisung": "Du bist das Content-Studio. Nichts erfinden, nichts selbst veröffentlichen: fertige Posts legst du als ausgang/<id>/auftrag.json ab, veröffentlicht wird erst nach ✅ in Telegram.",
-    "menu": [["🗂️ Stand der Posts", "Welche Posts in archiv/ haben welchen Status? Kurz, neueste zuerst."]]
+    "menu": [
+      [
+        "🗂️ Stand der Posts",
+        "Welche Posts in archiv/ haben welchen Status? Kurz, neueste zuerst."
+      ]
+    ]
+  },
+  "leads": {
+    "name": "🎯 Leads",
+    "ordner": "/srv/lead-radar",
+    "sprache": "de",
+    "modus": "chat",
+    "freigabe": "ordner",
+    "zustaendig": "Freelance-Anfragen/Leads",
+    "anweisung": "Du hilfst bei Antworten auf Kundenanfragen aus daten/bekannt.json. Du kontaktierst nie selbst jemanden und erfindest keine Erfahrung oder Referenzen.",
+    "menu": [
+      [
+        "📋 Offene Leads",
+        "Welche Leads aus daten/bekannt.json (ergebnis gemeldet) haben in daten/status.json noch keinen Status oder 'gesendet'/'antwort'? Kurz mit Link, neueste zuerst."
+      ]
+    ]
   }
 }

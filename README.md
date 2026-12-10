@@ -10,6 +10,7 @@ Everything runs on a VPS, uses the [Claude Code](https://claude.com/claude-code)
 |---|---|---|
 | [**telegram-hub**](telegram-hub/) | One private Telegram group as the control center: every forum topic is its own agent working in its own folder, with ✅/❌ approval buttons for risky steps, voice messages, reminders and scheduled runs. | Node.js, Telegram Bot API, own MCP permission server, faster-whisper, systemd |
 | [**learning-companion**](learning-companion/) | A gamified learning web app for my own study path: XP, ranks, streaks, skills that get rusty, an AI tutor that only reads my study notes, voice input and terminal exercises in rootless Docker. | Node.js (no framework, `node:sqlite`), vanilla JS, SSE, xterm.js + WebSocket, rootless Docker, Tailscale |
+| [**lead-radar**](lead-radar/) | A daily radar for small freelance jobs: reads public request listings, Claude rates fit and drafts a reply, each match lands in a Telegram topic with status buttons. Never sends anything itself. | Node.js (no dependencies), `claude -p` with JSON output, cron, Telegram buttons via telegram-hub |
 
 ## Why
 
@@ -41,5 +42,7 @@ Claude-Code-CLI, Zugriff habe nur ich (Telegram-Bot nur für mein Konto, Web-App
   Freigabe-Knöpfe für alles Riskante, Sprachnachrichten, Erinnerungen, geplante Läufe.
 - **learning-companion**: spielerische Lern-Web-App für meinen eigenen Lernpfad: XP, Ränge, Serien, Skills mit Rost,
   KI-Tutor, der nur meine Lernnotizen liest, Spracheingabe und Terminal-Übungen in rootless Docker.
+- **lead-radar**: täglicher Radar für kleine Freelance-Aufträge (öffentliche Anfragen, Claude bewertet und schreibt
+  einen Antwort-Entwurf, Treffer mit Status-Knöpfen in Telegram). Sendet nie selbst.
 
 Warum? Ich lerne Backend und AI Engineering und baue dafür Werkzeuge, die ich wirklich jeden Tag benutze: klein, lesbar und sicher.

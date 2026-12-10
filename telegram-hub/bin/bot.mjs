@@ -27,6 +27,7 @@ import { pruefePomodoro, pomodoroKnopf } from "../src/pomodoro.mjs";
 import { pruefeSelbststarts } from "../src/selbststart.mjs";
 import { pruefeAnmeldung } from "../src/anmeldung.mjs";
 import { pruefeInstagramAusgang, instagramKnopf, instagramNochmal, pruefeInstagramVorschau, instagramVorschauKnopf } from "../src/instagram-post.mjs";
+import { leadKnopf } from "../src/lead-knopf.mjs";
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
@@ -314,6 +315,8 @@ async function rueckruf(cb) {
       antwort = await instagramNochmal(cb);
     } else if (cb.data?.startsWith("ig:")) {
       antwort = await instagramKnopf(cb);
+    } else if (cb.data?.startsWith("ld:")) {
+      antwort = await leadKnopf(cb);
     } else if (cb.data?.startsWith("p:")) {
       antwort = await pomodoroKnopf(cb);
     } else if (cb.data?.startsWith("mo:")) {
