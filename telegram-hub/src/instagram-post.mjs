@@ -102,21 +102,43 @@ async function sendeAlbum(t, dateien) {
   if (!r.ok) throw new Error(`sendMediaGroup: ${r.description}`);
 }
 
-async function vorschauBilder(a, tmp) {
-  if (a.typ !== "reel") {
-    // Telegram-Fotos: max. 10 MB → bei Bedarf verkleinert
-    return a.medien.filter((p) => statSync(p).size < 9 * 1024 * 1024);
-  }
-  const bild = join(tmp, "reel-vorschau.jpg");
-  await lauf("ffmpeg", ["-nostdin", "-loglevel", "error", "-y", "-ss", "1", "-i", a.medien[0], "-frames:v", "1", "-vf", "scale=720:-2", bild]);
-  return [bild];
+async function vorschauBilder(a) {
+  // Telegram-Fotos: max. 10 MB → größere werden ausgelassen
+  return a.medien.filter((p) => statSync(p).size < 9 * 1024 * 1024);
+}
+
+// Reel als ganzes Video (seit 10.12.2026, vorher nur ein Standbild). Bots dürfen max. 50 MB hochladen:
+// größere Videos werden für die Vorschau auf 720p verkleinert (das Original bleibt unverändert).
+const VIDEO_MAX = 49 * 1024 * 1024;
+async function vorschauVideo(a, tmp) {
+  if (statSync(a.medien[0]).size <= VIDEO_MAX) return a.medien[0];
+  const klein = join(tmp, "reel-vorschau.mp4");
+  await lauf("ffmpeg", ["-nostdin", "-loglevel", "error", "-y", "-i", a.medien[0], "-vf", "scale=-2:'min(1280,ih)'",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", klein]);
+  if (statSync(klein).size > VIDEO_MAX) throw new Error("Reel auch verkleinert größer als 50 MB");
+  return klein;
+}
+
+async function sendeVideo(t, pfad) {
+  const form = new FormData();
+  form.append("chat_id", String(CHAT_ID));
+  form.append("message_thread_id", String(t.thread_id));
+  form.append("disable_notification", String(ruhezeit()));
+  form.append("supports_streaming", "true");
+  form.append("video", new Blob([readFileSync(pfad)], { type: "video/mp4" }), basename(pfad).replace(/\.mov$/i, ".mp4"));
+  const r = await (await fetch(`https://api.telegram.org/bot${ENV.TELEGRAM_TOKEN}/sendVideo`, { method: "POST", body: form })).json();
+  if (!r.ok) throw new Error(`sendVideo: ${r.description}`);
 }
 
 async function zeigeMedien(t, a, id) {
     const tmp = join(STATE, "ig-tmp", "vorschau-" + id);
     mkdirSync(tmp, { recursive: true });
     try {
-      const bilder = await vorschauBilder(a, tmp);
+      if (a.typ === "reel") {
+        await sendeVideo(t, await vorschauVideo(a, tmp));
+        return;
+      }
+      const bilder = await vorschauBilder(a);
       if (bilder.length > 1) await sendeAlbum(t, bilder);
       else if (bilder.length === 1) {
         const form = new FormData();
@@ -128,7 +150,8 @@ async function zeigeMedien(t, a, id) {
         if (!r.ok) throw new Error(`sendPhoto: ${r.description}`);
       }
     } catch (e) {
-      log("Vorschau-Bilder", e.message);
+      log("Vorschau-Medien", e.message);
+      await sende(t, `❗ Vorschau-Medien konnten nicht gesendet werden: ${e.message}`).catch(() => {});
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
