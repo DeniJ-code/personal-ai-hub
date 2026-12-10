@@ -14,6 +14,7 @@ import { join } from "node:path";
 import {
   APP, api, CHAT_ID, OWNER, TOPICS, topic, topicVonThread, sende, ueberblick,
   wien, lade, speichere, ereignisseVon, ladeDatei, eingang, STATE,
+  istAktiv, setzeAktiv, NICHT_ABSCHALTBAR,
 } from "../src/zentrale.mjs";
 import { pruefe, knopf, parseErinnere, neueEinmalige, offeneEinmalige } from "../src/erinnerungen.mjs";
 import {
@@ -79,6 +80,33 @@ async function nachricht(m) {
     const hinweis = await sende(t, "👁️ Hier nur lesen – schreib in 🧭 Zentrale.");
     setTimeout(() => api("deleteMessage", { chat_id: CHAT_ID, message_id: hinweis }).catch(() => {}), 15000);
     return;
+  }
+
+  // /deaktivieren, /aktivieren: Topic aus- und wieder einschalten (Zentrale bleibt immer an)
+  if (befehl === "/deaktivieren" || befehl === "/aktivieren") {
+    const an = befehl === "/aktivieren";
+    if (NICHT_ABSCHALTBAR.includes(t.schluessel)) {
+      await sende(t, `${t.name} bleibt immer aktiv.`);
+      return;
+    }
+    if (an === istAktiv(t.schluessel)) {
+      await sende(t, an ? "✅ Ist schon aktiv." : "💤 Ist schon deaktiviert. /aktivieren schaltet es wieder ein.");
+      return;
+    }
+    setzeAktiv(t.schluessel, an);
+    await sende(t, an
+      ? "✅ Aktiviert. Chat, Selbststarts und automatische Läufe sind wieder an."
+      : "💤 Deaktiviert. Ich antworte hier nicht mehr, automatische Läufe fallen aus. /aktivieren schaltet es wieder ein.");
+    await ueberblick(t.schluessel, an ? "Topic aktiviert" : "Topic deaktiviert", { wichtig: true });
+    return;
+  }
+  if (!istAktiv(t.schluessel)) {
+    if (befehl !== "/modell" && befehl !== "/status") {
+      await sende(t, "💤 Dieses Topic ist deaktiviert. /aktivieren schaltet es wieder ein.", {
+        extra: { reply_parameters: { message_id: m.message_id } },
+      });
+      return;
+    }
   }
 
   // Sprachnachricht → Text → wie eine geschriebene Nachricht
@@ -406,6 +434,8 @@ await api("setMyCommands", {
   commands: [
     { command: "clear", description: "Topic komplett leeren + neues Gespräch" },
     { command: "modell", description: "Modell wählen: Sonnet/Opus · mittel/hoch" },
+    { command: "deaktivieren", description: "Dieses Topic ausschalten (kein Chat, keine automatischen Läufe)" },
+    { command: "aktivieren", description: "Dieses Topic wieder einschalten" },
     { command: "erinnere", description: "/erinnere 17:00 Text" },
     { command: "erinnerungen", description: "Offene Erinnerungen" },
     { command: "status", description: "Läuft der Bot?" },

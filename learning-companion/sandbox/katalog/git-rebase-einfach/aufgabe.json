@@ -1,0 +1,9 @@
+{
+  "id": "git-rebase-einfach",
+  "skill": "git",
+  "umgebung": "notes",
+  "titel": "Простой rebase",
+  "beschreibung": "В репозитории ~/notes ветка feature/footer отстала от main. Сделай rebase feature/footer на main, чтобы история стала линейной, без merge-коммита.",
+  "punkte": ["feature/footer содержит все коммиты main", "история линейная (нет merge-коммитов)", "коммит «Add footer» сохранён"],
+  "hinweis": "Перейди в ветку: git switch feature/footer. Затем git rebase main. Если Git остановится на конфликте, исправь файл, git add и git rebase --continue. Результат смотри через git log --oneline --graph --all."
+}

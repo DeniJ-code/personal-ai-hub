@@ -1,0 +1,10 @@
+{
+  "id": "git-branch-basis",
+  "skill": "git",
+  "umgebung": "blog",
+  "titel": "Новая ветка и коммит",
+  "beschreibung": "В репозитории ~/blog создай ветку feature/kontakt, добавь в неё файл kontakt.md и сделай коммит. Ветка main должна остаться как была.",
+  "startwert": "git -C ~/blog rev-parse main",
+  "punkte": ["ветка feature/kontakt существует", "в ней закоммичен файл kontakt.md", "main не изменилась"],
+  "hinweis": "git switch -c feature/kontakt создаёт ветку и переходит в неё. Потом создай файл (echo Контакты > kontakt.md), git add kontakt.md и git commit -m \"Add kontakt\"."
+}

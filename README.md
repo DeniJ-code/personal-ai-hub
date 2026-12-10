@@ -1,129 +1,45 @@
-# Telegram Agent Hub
+# personal-ai-hub
 
-**One private Telegram group as the control center for several AI agents on a Linux server.**
-Each forum topic is its own [Claude Code](https://claude.com/claude-code) agent that works in its own folder –
-with approval buttons for anything risky, voice messages, reminders and scheduled runs.
+**My self-hosted AI assistants on one small Linux server.**
+Everything runs on a VPS, uses the [Claude Code](https://claude.com/claude-code) CLI as the agent engine and is reachable only by me
+(Telegram bot for my own account, web app only inside my Tailscale network).
 
 *Deutsche Version weiter unten.* 🇩🇪
 
----
-
-## Why I built it
-
-I run several small AI projects on a VPS (job search, news digest, notes, a content studio for Instagram, learning).
-Opening a terminal for each of them was too slow – especially on my phone. So I turned a Telegram group into
-the user interface: every topic is one project, and I can talk to each agent like in a chat.
-
-## In action
-
-![Zentrale hands a question over to the Jobs agent](docs/routing.png)
-
-<p>
-  <img src="docs/approval.png" alt="Approval buttons before a file is deleted" width="49%">
-  <img src="docs/voice.png" alt="Voice note transcribed and answered" width="49%">
-</p>
-
-## What it does
-
-| Feature | How it works |
-|---|---|
-| **One topic = one agent** | Each topic is mapped to a folder (`config/topics.json`). A message starts `claude -p` in that folder and the session is resumed, so the agent remembers the conversation. |
-| **Router agent** | The 🧭 *Zentrale* topic does not do specialist work itself. It hands tasks to the right topic with a `WEITERGABE: <topic> \| <task>` line, which the bot forwards automatically. |
-| **Human in the loop** | Risky tool calls (deleting, pushing, installing, writing outside the folder) go through a small **MCP permission server**. The bot shows ✅/❌ buttons in Telegram and waits for my answer (no answer in 15 min = no). While an approval is waiting, the agent's own 15-minute run limit is paused. |
-| **Auto-approval for safe steps** | Read-only commands and edits inside the agent's own sandboxed folder run without a button (`src/auto-freigabe.mjs`), so I don't have to tap 15 times. |
-| **Voice messages** | Voice notes are transcribed locally with `faster-whisper` (German + Russian, also mixed) and sent to the agent as text. |
-| **Files & photos** | Files sent to a topic land in that topic's inbox and are passed to the agent. |
-| **Reminders & scheduled runs** | Reminders with buttons (`config/erinnerungen.json`) and scheduled agent runs (`config/selbststarts.json`), e.g. a weekly news digest every Saturday. |
-| **Daily overview** | Morning summary (tasks from TickTick, reminders, what happened since yesterday) and an evening report in a read-only 👁️ *Überblick* topic. |
-| **Preview before publishing** | When a post is finished, the content agent drops `vorschau/<id>/vorschau.json`; the bot shows slides + caption with one button “📤 To publishing”, which starts the ✅ flow. |
-| **Publishing with approval** | The content agent never publishes. It drops a job file; the bot sends a preview with ✅/❌, and only after ✅ it publishes via the Instagram Graph API through a temporary Cloudflare quick tunnel. |
-| **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
-| **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
-| **Script notifications** | Cron jobs report into topics with `bin/tg-melden`. |
-| **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. |
-
-## Architecture
-
-![How Telegram Agent Hub works](docs/architecture.svg)
-
-### What happens when you send a message
-
-| Step | Where | What happens |
+| Project | What it is | Stack |
 |---|---|---|
-| **1. You write** | 📱 Telegram topic | You send text, a voice note or a file into a topic, e.g. *💼 Jobs*. |
-| **2. The bot receives it** | ⚙️ `bin/bot.mjs` | The bot picks it up via long polling (no open port). Voice notes are turned into text locally with faster-whisper. |
-| **3. The right agent starts** | 🤖 `src/claude-lauf.mjs` | The topic decides the folder. The bot runs `claude -p` there and resumes the topic's session, so the agent remembers the conversation. |
-| **4. Zentrale hands over** | 🧭 router agent | Messages in *Zentrale* are not answered by a specialist. The router writes `WEITERGABE: jobs \| …` and the bot passes the task on automatically. |
-| **5. You approve risky steps** | 🔐 `src/freigabe-mcp.mjs` | Before deleting, pushing or installing, the agent asks the MCP approval server. You get **Allow / Deny** buttons in Telegram. Safe steps (reading, editing inside its own folder) run automatically. |
-| **6. The answer comes back** | 📱 same topic | Short and phone-friendly. A one-line log entry goes to the read-only *Overview* topic. |
+| [**telegram-hub**](telegram-hub/) | One private Telegram group as the control center: every forum topic is its own agent working in its own folder, with ✅/❌ approval buttons for risky steps, voice messages, reminders and scheduled runs. | Node.js, Telegram Bot API, own MCP permission server, faster-whisper, systemd |
+| [**learning-companion**](learning-companion/) | A gamified learning web app for my own study path: XP, ranks, streaks, skills that get rusty, an AI tutor that only reads my study notes, voice input and terminal exercises in rootless Docker. | Node.js (no framework, `node:sqlite`), vanilla JS, SSE, xterm.js + WebSocket, rootless Docker, Tailscale |
 
-### Running in the background
+## Why
 
-| Part | File | Job |
-|---|---|---|
-| ⏰ Scheduler | `src/erinnerungen.mjs`, `src/selbststart.mjs` | Reminders with buttons, scheduled agent runs (e.g. weekly news digest) |
-| 📋 Daily overview | `src/uebersicht.mjs` | Morning summary and evening report |
-| 🔑 Login watchdog | `src/anmeldung.mjs` | Warns 3 days before the Claude login expires |
-| 📣 Notifications | `bin/tg-melden` | Cron jobs post their results into the right topic |
-| 📤 Publishing | `src/instagram-post.mjs` | Preview → ✅ → publish via Instagram Graph API |
+I am learning backend and AI engineering. Instead of toy examples, I build the tools I use every day and keep them small,
+readable and safe: agents only get the rights they need, risky actions need my approval, private data never leaves the server.
 
-## Tech stack
+## Shared ideas
 
-- **Node.js** (no framework, only `fetch`) – bot, scheduler, MCP server
-- **Claude Code** CLI in headless mode (`claude -p`, session resume, `--permission-prompt-tool`)
-- **MCP** (Model Context Protocol) – custom permission server over stdio
-- **Python** – `faster-whisper` for speech-to-text, `Telethon` for clearing a topic's history
-- **systemd** service, Linux sandbox (bubblewrap) per project folder
-- Instagram **Graph API**, **Cloudflare** quick tunnel
+- **Claude Code CLI as the engine** (`claude -p`, resumed sessions, tool and path allow/deny lists) instead of a hand-written agent loop.
+- **Human in the loop**: nothing risky runs without a button press.
+- **Local speech recognition** with `faster-whisper` (German and Russian, also mixed).
+- **No open ports**: Telegram long polling, the web app binds to localhost behind `tailscale serve`.
+- **Code comments are German**, READMEs are English with a short German part. Both projects are cleaned copies of my real daily tools.
 
-## Project structure
+Each folder has its own README with setup steps.
 
-```
-bin/        bot.mjs (main loop), tg-melden (notify from scripts), auftrag (send a task from the terminal)
-src/        claude-lauf.mjs (agent runs + approval), freigabe-mcp.mjs (MCP permission server),
-            auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, instagram-post.mjs
-sprache/    transkribiere.py (voice → text)
-konto/      Telethon scripts for /clear
-config/     *.example.json – copy to *.json and adapt
-deploy/     systemd unit, sudoers rule for restarting
-```
+## License
 
-## Setup (short)
-
-1. Create a bot with @BotFather, create a private group with **topics**, add the bot as admin.
-2. `cp .env.example .env` and fill in token, group id and your own user id.
-3. `cp config/topics.example.json config/topics.json` (and the other examples), adapt folders.
-4. Install and log in to Claude Code (`claude`), then start: `node bin/bot.mjs` – missing topics are created automatically.
-5. Optional: run it as a service with `deploy/telegram-zentrale.service`.
-
-> Code comments and agent prompts are in German – this is my real daily tool, cleaned of private data.
+MIT, see `LICENSE`.
 
 ---
 
 ## 🇩🇪 Deutsch
 
-**Eine private Telegram-Gruppe als Steuerzentrale für mehrere KI-Agenten auf einem Linux-Server.**
-Jedes Topic ist ein eigener Claude-Code-Agent mit eigenem Ordner – mit Freigabe-Knöpfen für alles Riskante,
-Sprachnachrichten, Erinnerungen und Zeitplänen.
+**Meine selbst gehosteten KI-Assistenten auf einem kleinen Linux-Server.** Alles läuft auf einem VPS, als Agenten-Motor dient die
+Claude-Code-CLI, Zugriff habe nur ich (Telegram-Bot nur für mein Konto, Web-App nur in meinem Tailscale-Netz).
 
-**Warum?** Ich betreibe mehrere kleine KI-Projekte auf einem VPS (Jobsuche, News, Notizen, Content für Instagram, Lernen).
-Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Darum ist die Oberfläche jetzt Telegram.
+- **telegram-hub**: eine private Telegram-Gruppe als Steuerzentrale; jedes Topic ist ein eigener Agent mit eigenem Ordner,
+  Freigabe-Knöpfe für alles Riskante, Sprachnachrichten, Erinnerungen, geplante Läufe.
+- **learning-companion**: spielerische Lern-Web-App für meinen eigenen Lernpfad: XP, Ränge, Serien, Skills mit Rost,
+  KI-Tutor, der nur meine Lernnotizen liest, Spracheingabe und Terminal-Übungen in rootless Docker.
 
-**Was es kann:**
-- Ein Topic = ein Agent, der im passenden Ordner arbeitet und sich an das Gespräch erinnert
-- Die 🧭 Zentrale verteilt Aufgaben automatisch an das richtige Topic
-- Riskante Schritte nur nach ✅ in Telegram (eigener MCP-Freigabe-Server), harmlose laufen automatisch
-- Sprachnachrichten werden lokal mit Whisper in Text umgewandelt (Deutsch/Russisch)
-- Aufträge aus dem Terminal (`bin/auftrag`), auf Wunsch mit zusätzlichem Leseordner nur für diesen Auftrag (`--lesen`)
-- Erinnerungen mit Knöpfen, geplante Agenten-Läufe, Morgenübersicht und Tagesbilanz
-- Instagram-Posts erst nach Vorschau und ✅ veröffentlichen
-- Anmelde-Wächter: warnt 3 Tage bevor die 30-Tage-Anmeldung von Claude abläuft
-- Skripte melden sich mit `bin/tg-melden` im passenden Topic
-
-**Was ich dabei gelernt habe:** Agenten über die Claude-Code-CLI steuern, ein eigenes MCP-Werkzeug bauen,
-Human-in-the-Loop-Freigaben, Linux-Dienste (systemd) und Sandboxing, Arbeiten mit APIs (Telegram, Instagram Graph API),
-lokale Spracherkennung.
-
-## License
-
-MIT
+Warum? Ich lerne Backend und AI Engineering und baue dafür Werkzeuge, die ich wirklich jeden Tag benutze: klein, lesbar und sicher.

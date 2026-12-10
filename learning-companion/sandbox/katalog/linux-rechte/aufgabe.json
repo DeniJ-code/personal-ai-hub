@@ -1,0 +1,9 @@
+{
+  "id": "linux-rechte",
+  "skill": "linux",
+  "umgebung": "skripte",
+  "titel": "Права доступа",
+  "beschreibung": "В папке ~/skripte три файла с неправильными правами. Сделай deploy.sh исполняемым, geheim.txt доступным только владельцу (чтение и запись), а oeffentlich.txt доступным для чтения всем.",
+  "punkte": ["deploy.sh исполняемый", "geheim.txt: права 600", "oeffentlich.txt читают все"],
+  "hinweis": "Смотри права командой ls -l. chmod u+x deploy.sh добавляет право запуска владельцу. chmod 600 geheim.txt оставляет чтение и запись только владельцу. chmod a+r oeffentlich.txt разрешает чтение всем."
+}

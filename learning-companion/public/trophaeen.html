@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" data-thema="tag">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трофеи</title>
+<!-- Schriften lokal (falls node_modules installiert); ohne sie greifen die System-Schriften -->
+<script>try{var t=localStorage.getItem('thema');var h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Vienna',hour:'2-digit',hourCycle:'h23'}).format(new Date());var n=t==='nacht'?true:t==='tag'?false:(h>=19||h<7);document.documentElement.dataset.thema=n?'nacht':'tag'}catch(e){}</script>
+<link rel="stylesheet" href="/vendor/fontsource-inter/400.css">
+<link rel="stylesheet" href="/vendor/fontsource-inter/600.css">
+<link rel="stylesheet" href="/vendor/fontsource-inter/800.css">
+<link rel="stylesheet" href="/vendor/fontsource-jetbrains-mono/400.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="kopf">
+  <span class="logo">lernpfad<span>.</span></span>
+  <nav class="menue">
+    <a href="index.html">Мой путь</a>
+    <a href="helfer.html">Помощник</a>
+    <a href="sandbox.html">Песочница</a>
+    <a href="trophaeen.html" class="aktiv" aria-current="page">Трофеи</a>
+  </nav>
+  <div class="status">
+    <span class="pille serie" id="serie">…</span>
+    <span class="pille rang mono" id="rang">…</span>
+    <button type="button" class="knopf-icon" id="thema-knopf" aria-label="Ночной режим"></button>
+  </div>
+</header>
+<main id="inhalt" aria-live="polite">
+  <p class="klein">Загрузка…</p>
+</main>
+<script type="module" src="/js/trophaeen.mjs"></script>
+</body>
+</html>

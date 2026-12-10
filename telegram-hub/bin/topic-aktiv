@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// Ist ein Topic aktiv? Für Skripte (Crontab), seit 10.12.2026.
+//   topic-aktiv <topic>   → Exit 0 = aktiv, Exit 1 = mit /deaktivieren ausgeschaltet, Exit 2 = unbekanntes Topic
+// Beispiel am Anfang eines Wochen-Skripts:
+//   /path/to/telegram-hub/bin/topic-aktiv jobs || exit 0
+import { TOPICS, istAktiv } from "../src/zentrale.mjs";
+
+const name = process.argv[2];
+if (!name || !TOPICS[name]) {
+  console.error(`Aufruf: topic-aktiv <topic>  (möglich: ${Object.keys(TOPICS).join(", ")})`);
+  process.exit(2);
+}
+process.exit(istAktiv(name) ? 0 : 1);

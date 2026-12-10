@@ -39,6 +39,20 @@ export function topic(schluessel) {
   return { schluessel, ...t };
 }
 
+// /deaktivieren, /aktivieren (seit 10.12.2026): Ein deaktiviertes Topic antwortet nicht im Chat,
+// Selbststarts fallen aus, Skripte prüfen es mit bin/topic-aktiv. Aufträge aus dem Terminal (bin/auftrag) laufen weiter.
+// Gemerkt in STATE/deaktiviert.json: { "<topic>": "<seit>" }.
+export const NICHT_ABSCHALTBAR = ["zentrale", "ueberblick"];
+export function istAktiv(schluessel) {
+  return !lade("deaktiviert.json", {})[schluessel];
+}
+export function setzeAktiv(schluessel, aktiv) {
+  const d = lade("deaktiviert.json", {});
+  if (aktiv) delete d[schluessel];
+  else d[schluessel] = wien().tag;
+  speichere("deaktiviert.json", d);
+}
+
 export function topicVonThread(threadId) {
   for (const [schluessel, t] of Object.entries(TOPICS)) {
     if (t.general && !threadId) return { schluessel, ...t };

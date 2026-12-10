@@ -1,0 +1,29 @@
+{
+  "titel": "Beispiel-Lernpfad",
+  "zielDatum": "2027-03-31",
+  "kapitel": [
+    {
+      "id": "k1",
+      "titel": "Grundlagen",
+      "skills": ["shell", "netz"],
+      "boss": { "titel": "Kleines Shell-Skript", "beschreibung": "Ein Skript, das Dateien sortiert und ein Protokoll schreibt." },
+      "lektionen": [
+        { "id": "k1-shell-1", "titel": "Shell – Erste Schritte", "skill": "shell", "stunden": 2, "gruppe": null,
+          "links": [ { "titel": "Beispiel-Kurs Shell", "url": "https://example.com/shell", "lesbar": true } ] },
+        { "id": "k1-netz-1", "titel": "Netzwerk – Überblick", "skill": "netz", "stunden": 1.5, "gruppe": null, "links": [] }
+      ]
+    },
+    {
+      "id": "k2",
+      "titel": "Programmieren",
+      "skills": ["python"],
+      "boss": { "titel": "Kleines Kommandozeilen-Werkzeug", "beschreibung": "Ein Werkzeug mit Argumenten und Tests." },
+      "lektionen": [
+        { "id": "k2-python-1", "titel": "Python – Kompakt", "skill": "python", "stunden": 3, "gruppe": "python-einstieg",
+          "links": [ { "titel": "Beispiel Python kompakt", "url": "https://example.com/python-kompakt", "lesbar": false } ] },
+        { "id": "k2-python-2", "titel": "Python – Ausführlich", "skill": "python", "stunden": 20, "gruppe": "python-einstieg", "links": [] },
+        { "id": "k2-python-3", "titel": "Python – Module und Pakete", "skill": "python", "stunden": 2, "gruppe": null, "links": [] }
+      ]
+    }
+  ]
+}
