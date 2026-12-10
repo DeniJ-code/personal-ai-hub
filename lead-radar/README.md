@@ -48,5 +48,4 @@ npm run test:alle # also parser tests; run bin/fixtures-holen.sh first (real pag
 
 Täglicher Radar für kleine Freelance-Aufträge (Visitenkarten-Website, Online-Terminbuchung): liest öffentliche
 Anfragen auf zwei Auftragsbörsen, Claude prüft Passung, Ausschlüsse und schreibt einen deutschen Antwort-Entwurf,
-jeder neue Treffer kommt mit Status-Knöpfen ins Telegram-Topic. Kein Kaltakquise-Werkzeug: Werbe-E-Mails an Firmen
-brauchen in Österreich eine Einwilligung (§ 174 TKG), deshalb nur Antworten auf Anfragen, und gesendet wird nur von Hand.
+jeder neue Treffer kommt mit Status-Knöpfen ins Telegram-Topic.
