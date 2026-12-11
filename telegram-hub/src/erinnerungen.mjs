@@ -1,7 +1,7 @@
 // Erinnerungen: feste aus config/erinnerungen.json + einmalige/verschobene aus dem State.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APP, topic, sende, ueberblick, wien, lade, speichere, api, CHAT_ID } from "./zentrale.mjs";
+import { APP, topic, sende, ueberblick, wien, lade, speichere, api, CHAT_ID, istAktiv } from "./zentrale.mjs";
 
 const NACHHOLEN_MIN = 15; // verpasste Erinnerungen (z. B. Bot-Neustart) bis 15 min später noch schicken
 
@@ -65,6 +65,7 @@ export async function pruefe(jetzt = new Date()) {
 
   for (const e of festeErinnerungen()) {
     if (!heuteFaellig(e, heute)) continue;
+    if (!istAktiv(e.topic)) continue; // Topic mit /deaktivieren ausgeschaltet
     const schluessel = `${e.id}@${heute.tag}`;
     if (gesendet[schluessel]) continue;
     const min = minutenSeit(heute.tag, e.zeit, jetzt);

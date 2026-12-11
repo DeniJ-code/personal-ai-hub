@@ -8,6 +8,12 @@ with a short reason, a price hint and a ready-to-send reply draft. Buttons track
 
 *Deutsche Version weiter unten.* 🇩🇪
 
+## Why
+
+I want my first small paying clients. In Austria, unsolicited advertising e-mails and calls to companies need prior
+consent (§ 174 TKG 2021), so cold outreach is off the table. The radar only looks for people who **ask for help
+themselves**, and it never sends anything: it suggests, I decide and reply.
+
 ## How it works
 
 ```
@@ -48,4 +54,5 @@ npm run test:alle # also parser tests; run bin/fixtures-holen.sh first (real pag
 
 Täglicher Radar für kleine Freelance-Aufträge (Visitenkarten-Website, Online-Terminbuchung): liest öffentliche
 Anfragen auf zwei Auftragsbörsen, Claude prüft Passung, Ausschlüsse und schreibt einen deutschen Antwort-Entwurf,
-jeder neue Treffer kommt mit Status-Knöpfen ins Telegram-Topic.
+jeder neue Treffer kommt mit Status-Knöpfen ins Telegram-Topic. Kein Kaltakquise-Werkzeug: Werbe-E-Mails an Firmen
+brauchen in Österreich eine Einwilligung (§ 174 TKG), deshalb nur Antworten auf Anfragen, und gesendet wird nur von Hand.

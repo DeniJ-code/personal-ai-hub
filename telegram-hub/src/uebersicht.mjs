@@ -4,7 +4,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { APP, STATE, TOPICS, topic, sende, ueberblick, wien, lade, speichere } from "./zentrale.mjs";
+import { APP, STATE, TOPICS, topic, sende, ueberblick, wien, lade, speichere, istAktiv } from "./zentrale.mjs";
 import { offeneEinmalige } from "./erinnerungen.mjs";
 
 const CLAUDE = process.env.CLAUDE_BIN || "claude";
@@ -31,6 +31,7 @@ function erinnerungenHeute(heute) {
   const fest = JSON.parse(readFileSync(join(APP, "config/erinnerungen.json"), "utf8"))
     .filter((e) => !(e.ab && heute.tag < e.ab) && !(e.bis && heute.tag > e.bis))
     .filter((e) => (e.daten ? e.daten.includes(heute.tag) : e.tage?.includes(heute.wochentag)))
+    .filter((e) => istAktiv(e.topic))
     .map((e) => `${e.zeit} ${topic(e.topic).name}: ${e.text}`);
   const einmalig = offeneEinmalige()
     .filter((e) => wien(new Date(e.wann)).tag === heute.tag)
