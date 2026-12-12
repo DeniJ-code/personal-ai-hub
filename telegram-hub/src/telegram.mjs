@@ -36,6 +36,8 @@ export async function api(methode, daten = {}) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(daten),
+      // Hängt die Verbindung (Netz weg), nicht ewig warten: getUpdates wartet selbst bis 50 s, darum 90 s
+      signal: AbortSignal.timeout(90_000),
     });
     const json = await antwort.json();
     if (json.ok) return json.result;

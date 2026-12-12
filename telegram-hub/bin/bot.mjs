@@ -13,13 +13,13 @@ import { readFileSync, writeFileSync, unlink } from "node:fs";
 import { join } from "node:path";
 import {
   APP, api, CHAT_ID, OWNER, TOPICS, topic, topicVonThread, sende, ueberblick,
-  wien, lade, speichere, ereignisseVon, ladeDatei, eingang, STATE,
+  wien, lade, speichere, ereignisseVon, kuerzeProtokoll, ladeDatei, eingang, STATE,
   istAktiv, setzeAktiv, NICHT_ABSCHALTBAR,
 } from "../src/zentrale.mjs";
 import { pruefe, knopf, parseErinnere, neueEinmalige, offeneEinmalige } from "../src/erinnerungen.mjs";
 import {
   auftrag, neuesGespraech, wahl, setzeWahl, MODELLE, AUFWAENDE, alleZuruecksetzen, status,
-  starteFreigabeServer, freigabeKnopf, weitergabeKnopf,
+  starteFreigabeServer, freigabeKnopf,
 } from "../src/claude-lauf.mjs";
 import { pruefeAuftraege, neustartFaellig, neustartQuittieren } from "../src/auftragseingang.mjs";
 import { morgenuebersicht, pruefeUebersicht } from "../src/uebersicht.mjs";
@@ -307,8 +307,6 @@ async function rueckruf(cb) {
   try {
     if (cb.data?.startsWith("f:")) {
       antwort = await freigabeKnopf(cb);
-    } else if (cb.data?.startsWith("w:")) {
-      antwort = await weitergabeKnopf(cb);
     } else if (cb.data?.startsWith("igv:")) {
       antwort = await instagramVorschauKnopf(cb);
     } else if (cb.data?.startsWith("ig:nochmal:")) {
@@ -337,6 +335,7 @@ async function rueckruf(cb) {
 }
 
 // ---------- Abendbilanz 22:00 ----------
+const ROUTINE = /^(Freigabe automatisch|Knopf nötig)/;
 async function abendbilanz(jetzt = new Date()) {
   const w = wien(jetzt);
   if (w.hhmm < "22:00") return;
@@ -349,7 +348,8 @@ async function abendbilanz(jetzt = new Date()) {
   const zeilen = [];
   for (const [schluessel, t] of Object.entries(TOPICS)) {
     if (t.modus === "nurlesen") continue;
-    const eigene = heute.filter((e) => e.quelle === schluessel);
+    // Routine (automatische Freigaben, „Knopf nötig“) zählt nicht als Ereignis
+    const eigene = heute.filter((e) => e.quelle === schluessel && !ROUTINE.test(e.ereignis));
     if (!eigene.length) continue;
     const fehler = eigene.filter((e) => e.fehler).length;
     const erinnerungen = eigene.filter((e) => /^Erinnerung ausgelöst/.test(e.ereignis)).length;
@@ -374,6 +374,7 @@ async function nachtReset(jetzt = new Date()) {
   s.reset = w.tag;
   speichere("bot-status.json", s);
   alleZuruecksetzen();
+  kuerzeProtokoll(); // Ereignis-Protokoll: nur die letzten 60 Tage behalten
   await ueberblick(null, "🌙 Gespräche aller Topics zurückgesetzt (04:00)");
 }
 

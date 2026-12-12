@@ -223,6 +223,20 @@ export function ereignisseVon(tag) {
     .filter((e) => e && wien(new Date(e.zeit)).tag === tag);
 }
 
+// Protokoll kürzen (nachts um 04:00): nur die letzten `tage` Tage behalten, damit die Datei nicht endlos wächst.
+export function kuerzeProtokoll(tage = 60) {
+  const pfad = join(STATE, "ereignisse.jsonl");
+  if (!existsSync(pfad)) return;
+  try {
+    const grenze = Date.now() - tage * 864e5;
+    const zeilen = readFileSync(pfad, "utf8").split("\n").filter(Boolean);
+    const behalten = zeilen.filter((z) => { try { return new Date(JSON.parse(z).zeit).getTime() >= grenze; } catch { return false; } });
+    if (behalten.length < zeilen.length) writeFileSync(pfad, behalten.map((z) => z + "\n").join(""));
+  } catch (e) {
+    console.error(`Warnung: Protokoll nicht gekürzt (${e.message})`);
+  }
+}
+
 // ---------- kleiner JSON-Speicher ----------
 export function lade(name, standard) {
   const pfad = join(STATE, name);

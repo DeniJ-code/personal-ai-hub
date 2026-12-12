@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Sprachnachricht → Text (lokal, faster-whisper, Modell „small“, nur Deutsch oder Russisch).
+"""Sprachnachricht → Text (lokal, faster-whisper, Modell „turbo“ = large-v3-turbo, sonst „small“; nur Deutsch oder Russisch).
 
 Aufruf: transkribiere.py <audiodatei>    Ausgabe: erkannte Sprache in Zeile 1, Text ab Zeile 2
-Umgebung: WHISPER_MODELL=base|small (Standard small)
+Umgebung: WHISPER_MODELL=turbo|small|base (Standard: turbo, falls heruntergeladen, sonst small)
 """
 import os
 import subprocess
@@ -13,7 +13,8 @@ from faster_whisper import WhisperModel
 from faster_whisper.vad import VadOptions, get_speech_timestamps
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-MODELL = os.path.join(HIER, "modell", os.environ.get("WHISPER_MODELL", "small"))
+_wahl = os.environ.get("WHISPER_MODELL") or ("turbo" if os.path.isdir(os.path.join(HIER, "modell", "turbo")) else "small")
+MODELL = os.path.join(HIER, "modell", _wahl)
 SPRACHEN = ("de", "ru")  # der Besitzer spricht nur diese beiden – verhindert falsch geratene Sprachen
 HINWEIS = {
     "de": "Themen: Telegram, Claude, Server, Jobs, Lernen, Notizen.",
@@ -30,8 +31,8 @@ def main():
         capture_output=True, check=True,
     ).stdout
     audio = numpy.frombuffer(roh, dtype=numpy.float32)
-    # int8 auf der CPU, 2 Kerne
-    modell = WhisperModel(MODELL, device="cpu", compute_type="int8", cpu_threads=2)
+    # int8 auf der CPU, bis zu 4 Kerne
+    modell = WhisperModel(MODELL, device="cpu", compute_type="int8", cpu_threads=min(4, os.cpu_count() or 1))
 
     # Manchmal werden Deutsch und Russisch in einer Nachricht. Darum: in Sprechabschnitte
     # (an Pausen) teilen und für JEDEN Abschnitt die Sprache wählen – nur Deutsch oder Russisch.
@@ -40,7 +41,7 @@ def main():
     abschnitte = []
     for s in stuecke:
         # sehr kurze Stücke an das vorige hängen (Spracherkennung braucht etwas Länge)
-        if abschnitte and (s["end"] - s["start"] < 1.2 * sr or s["start"] - abschnitte[-1]["end"] < 0.15 * sr):
+        if abschnitte and (s["end"] - s["start"] < 3.0 * sr or s["start"] - abschnitte[-1]["end"] < 0.15 * sr):
             abschnitte[-1]["end"] = s["end"]
         else:
             abschnitte.append(dict(s))

@@ -24,7 +24,7 @@ function ereignisseSeit(isoZeit) {
   return readFileSync(pfad, "utf8").split("\n").filter(Boolean)
     .map((z) => { try { return JSON.parse(z); } catch { return null; } })
     .filter((e) => e && new Date(e.zeit) > ab && e.quelle
-      && !/^Antwort gesendet|^Freigabe|^Erinnerung (verschoben|angelegt)/.test(e.ereignis));
+      && !/^Antwort gesendet|^Freigabe|^Knopf nötig|^Erinnerung (verschoben|angelegt)/.test(e.ereignis));
 }
 
 function erinnerungenHeute(heute) {

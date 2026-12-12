@@ -201,26 +201,6 @@ export async function weitergeben({ ziel, auftrag: text, lesen = [] }, von = "�
   await auftrag(zt, text, nachricht, { ordner: lesen.length ? lesen : null });
 }
 
-// alte Vorschläge mit Knopf (vor dem 25.11.2026) funktionieren weiter
-export async function weitergabeKnopf(cb) {
-  const [, art, id] = cb.data.split(":");
-  const offen = lade("weitergaben.json", {});
-  const w = offen[id];
-  if (!w) return "Schon erledigt";
-  delete offen[id];
-  speichere("weitergaben.json", offen);
-  const ziel = topic(w.ziel);
-  if (art !== "ja") {
-    await api("editMessageText", { chat_id: CHAT_ID, message_id: cb.message.message_id,
-      text: `➡️ Vorschlag für ${ziel.name}:\n${w.auftrag}\n\n— ❌ nicht weitergegeben` }).catch(() => {});
-    return "Nicht weitergegeben";
-  }
-  await api("editMessageText", { chat_id: CHAT_ID, message_id: cb.message.message_id,
-    text: `➡️ Vorschlag für ${ziel.name}:\n${w.auftrag}\n\n— ✅ weitergegeben um ${wien().hhmm}` }).catch(() => {});
-  await weitergeben(w);
-  return "Weitergegeben ✅";
-}
-
 // Antwort-Bezug nur, wenn es eine auslösende Nachricht gibt (beim Selbststart gibt es keine)
 const bezug = (messageId) => (messageId ? { reply_parameters: { message_id: messageId, allow_sending_without_reply: true } } : {});
 
@@ -233,8 +213,8 @@ export function status() {
   return { laufend, wartend: schlange.length, topics: [...beschaeftigt] };
 }
 
-export async function auftrag(t, text, messageId, { stark = false, ordner = null } = {}) {
-  schlange.push({ t, text, messageId, stark, ordner });
+export async function auftrag(t, text, messageId, { ordner = null } = {}) {
+  schlange.push({ t, text, messageId, ordner });
   const muss_warten = laufend >= MAX_GLEICHZEITIG || beschaeftigt.has(t.schluessel);
   if (muss_warten) {
     await sende(t, "⏳ in der Warteschlange …", { extra: bezug(messageId) }).catch(() => {});
@@ -385,7 +365,7 @@ function liveAnzeige(t, messageId) {
 }
 
 async function fuehreAus(job) {
-  const { t, messageId, stark, ordner } = job;
+  const { t, messageId, ordner } = job;
   let { text } = job;
   // sofort zeigen, dass die Nachricht angekommen ist
   if (messageId) api("setMessageReaction", { chat_id: CHAT_ID, message_id: messageId, reaction: [{ type: "emoji", emoji: "👀" }] }).catch(() => {});
@@ -395,7 +375,7 @@ async function fuehreAus(job) {
   tippen();
   const tippTimer = setInterval(tippen, 4500);
   const w = wahl(t);
-  const modell = stark ? "opus" : w.modell;
+  const modell = w.modell;
   const aufwand = w.aufwand;
   const start = Date.now();
   let live = liveAnzeige(t, messageId);
