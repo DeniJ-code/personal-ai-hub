@@ -17,10 +17,10 @@ const DATEI = "dirigent.json";
 // Pfad des Lagebilds: LAGE_DATEI oder <Ordner der Zentrale>/lage/LAGE.md (siehe claude-lauf.mjs)
 export const LAGE_DATEI = process.env.LAGE_DATEI || "";
 
-export function neueGruppe(sp, { runde, ziele, jetzt = Date.now() }) {
+export function neueGruppe(sp, { runde, ziele, stumm = false, jetzt = Date.now() }) {
   const alle = sp.lade(DATEI, {});
   const id = randomBytes(5).toString("hex");
-  alle[id] = { runde, offen: [...ziele], ergebnisse: [], start: jetzt };
+  alle[id] = { runde, offen: [...ziele], ergebnisse: [], start: jetzt, ...(stumm ? { stumm: true } : {}) };
   sp.speichere(DATEI, alle);
   return id;
 }
@@ -63,7 +63,8 @@ export function ruecklaufText(g) {
     `Aktualisiere LAGE.md, falls sich etwas Wichtiges geändert hat. ` +
     (letzte
       ? "Das war die letzte Runde: keine weitere WEITERGABE, offene Punkte nur an den Besitzer berichten."
-      : "Nur wenn wirklich noch ein Schritt fehlt: weitere WEITERGABE-Zeilen.");
+      : "Nur wenn wirklich noch ein Schritt fehlt: weitere WEITERGABE-Zeilen.") +
+    (g.stumm ? " STILLER MODUS: Muss niemand etwas entscheiden oder wissen, antworte nur mit dem Wort STILL (dann wird nichts gesendet)." : "");
 }
 
 export function leseLage(pfad = LAGE_DATEI) {

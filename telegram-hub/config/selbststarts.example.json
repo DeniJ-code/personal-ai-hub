@@ -21,6 +21,7 @@
       "so"
     ],
     "zeit": "21:30",
-    "prompt": "[Scheduled start: conductor round, nobody has written] Read today's diary ({TAGEBUCH}, one JSON line per conversation: topic, frage, antwort). 1) Update the situation file (path in your instructions) with new decisions, priorities and dates; remove outdated lines. 2) If a topic learned or decided something that belongs in its memory, give it a maintenance task via WEITERGABE (only if really needed, max. 3). 3) Reply in ONE short line what you maintained; if nothing to do: “🌙 Round: all up to date.”"
+    "prompt": "[Scheduled start: conductor round, nobody has written] Read today's diary ({TAGEBUCH}, one JSON line per conversation: topic, frage, antwort). 1) Update the situation file (path in your instructions) with new decisions, priorities and dates; remove outdated lines. 2) If a topic learned or decided something that belongs in its memory, give it a maintenance task via WEITERGABE (only if really needed, max. 3). 3) SILENT MODE: only if the owner has to decide or know something, tell them briefly. Otherwise reply with the single word STILL – then nothing is sent.",
+    "stumm": true
   }
 ]

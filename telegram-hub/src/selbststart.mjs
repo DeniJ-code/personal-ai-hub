@@ -42,7 +42,7 @@ export async function pruefeSelbststarts(jetzt = new Date()) {
     const t = topic(s.topic);
     await ueberblick(s.topic, "Selbststart (Agent beginnt das Gespräch)");
     await auftrag(t, s.prompt.replaceAll("{KW}", kalenderwoche(w.tag)).replaceAll("{POMODORO}", pomodoroWoche(w.tag))
-      .replaceAll("{TAGEBUCH}", tagebuchPfad(STATE, w.tag)), null);
+      .replaceAll("{TAGEBUCH}", tagebuchPfad(STATE, w.tag)), null, { stumm: !!s.stumm });
   }
 }
 

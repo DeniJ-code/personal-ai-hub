@@ -208,8 +208,14 @@ function weitergabenHerausziehen(t, text) {
 
 // Auftrag direkt an ein Fach-Topic geben (seit 25.11.2026 automatisch, ohne Knopf).
 // von = wer ihn schickt (Zentrale-Topic oder ein Terminal über bin/auftrag).
-export async function weitergeben({ ziel, auftrag: text, lesen = [], rueck = null }, von = "🧭 Zentrale") {
+export async function weitergeben({ ziel, auftrag: text, lesen = [], rueck = null, stumm = false }, von = "🧭 Zentrale") {
   const zt = topic(ziel);
+  // Stiller Modus (Abendrunde): nichts in Telegram, nur Protokoll
+  if (stumm) {
+    protokolliere({ quelle: ziel, ereignis: `Stiller Auftrag aus der ${von}` });
+    await auftrag(zt, text, null, { rueck, stumm: true });
+    return;
+  }
   const zusatz = lesen.length ? `\n📂 Lesen erlaubt: ${lesen.join(", ")}` : "";
   const nachricht = await sende(zt, `📨 Auftrag aus der ${von}:\n${text}${zusatz}`);
   await ueberblick(ziel, `Auftrag aus der ${von} übernommen`, { messageId: nachricht });
@@ -234,7 +240,7 @@ async function rueckmelden(job, text) {
   }
 }
 async function starteRuecklauf(g) {
-  await auftrag(topic("zentrale"), ruecklaufText(g), null, { kette: { runde: g.runde } });
+  await auftrag(topic("zentrale"), ruecklaufText(g), null, { kette: { runde: g.runde }, stumm: !!g.stumm });
 }
 // Vom Bot-Takt: Gruppen, auf die länger als 20 min gewartet wird, mit Teilergebnis zurückgeben
 export async function pruefeRuecklaeufe() {
@@ -253,10 +259,10 @@ export function status() {
   return { laufend, wartend: schlange.length, topics: [...beschaeftigt] };
 }
 
-export async function auftrag(t, text, messageId, { ordner = null, rueck = null, kette = null } = {}) {
-  schlange.push({ t, text, messageId, ordner, rueck, kette });
+export async function auftrag(t, text, messageId, { ordner = null, rueck = null, kette = null, stumm = false } = {}) {
+  schlange.push({ t, text, messageId, ordner, rueck, kette, stumm });
   const muss_warten = laufend >= MAX_GLEICHZEITIG || beschaeftigt.has(t.schluessel);
-  if (muss_warten) {
+  if (muss_warten && !stumm) {
     await sende(t, "⏳ in der Warteschlange …", { extra: bezug(messageId) }).catch(() => {});
   }
   weiter();
@@ -339,6 +345,20 @@ function claudeAufruf(t, text, { resume, modell, aufwand = "medium", ordner = nu
   });
 }
 
+// Stiller Modus (Abendrunde, seit 14.12.2026): keine Live-Nachricht. Fach-Topics senden gar nichts (Ergebnis geht nur
+// an die Zentrale); die Zentrale sendet nur, wenn ihre Antwort nicht „STILL“ ist – dann mit Ton.
+const STILL = /^\s*STILL[.!]?\s*$/;
+function stilleAnzeige(t) {
+  return {
+    ereignis() {},
+    async fertig(endtext) {
+      if (t.schluessel !== "zentrale" || STILL.test(endtext)) return null;
+      return sende(t, endtext, { laut: true });
+    },
+    async weg() {},
+  };
+}
+
 // Live-Anzeige: eine Nachricht, die während des Laufs mitwächst (gedrosselt, Telegram-Limits).
 function liveAnzeige(t, messageId) {
   let id = null, erstellt = 0, sichtbar = "", text = "", werkzeug = "", letzte = 0, timer = null, arbeit = Promise.resolve();
@@ -418,7 +438,8 @@ async function fuehreAus(job) {
   const modell = w.modell;
   const aufwand = w.aufwand;
   const start = Date.now();
-  let live = liveAnzeige(t, messageId);
+  const anzeige = () => (job.stumm ? stilleAnzeige(t) : liveAnzeige(t, messageId));
+  let live = anzeige();
   let ergebnisText = null; // für den Rückkanal
 
   try {
@@ -427,7 +448,7 @@ async function fuehreAus(job) {
     // Sitzung nicht mehr vorhanden → einmal frisch versuchen
     if (s.id && (!r.json || r.json.is_error) && /session|conversation/i.test(r.err + r.out + (r.json?.result || ""))) {
       await live.weg();
-      live = liveAnzeige(t, messageId);
+      live = anzeige();
       neuesGespraech(t);
       r = await claudeAufruf(t, text, { resume: null, modell, aufwand, ordner, beiEreignis: live.ereignis });
     }
@@ -438,7 +459,7 @@ async function fuehreAus(job) {
       log("Claude-Lauf fehlgeschlagen, neuer Versuch in 30 s", t.schluessel, r.code);
       await live.weg();
       await new Promise((ok) => setTimeout(ok, 30000));
-      live = liveAnzeige(t, messageId);
+      live = anzeige();
       r = await claudeAufruf(t, text, { resume: sitzung(t).id, modell, aufwand, ordner, beiEreignis: live.ereignis });
     }
     clearInterval(tippTimer);
@@ -456,10 +477,10 @@ async function fuehreAus(job) {
         if (runde > MAX_RUNDEN) {
           await sende(t, `⛔ Nicht weitergegeben (schon ${MAX_RUNDEN} Runden): ${weitergaben.map((w) => topic(w.ziel).name).join(", ")}`).catch(() => {});
         } else {
-          const gruppe = neueGruppe(SPEICHER, { runde, ziele: weitergaben.map((w) => w.ziel) });
+          const gruppe = neueGruppe(SPEICHER, { runde, ziele: weitergaben.map((w) => w.ziel), stumm: job.stumm });
           for (const w of weitergaben) {
-            await sende(t, `➡️ an ${topic(w.ziel).name} weitergegeben`).catch(() => {});
-            await weitergeben({ ...w, rueck: { gruppe } });
+            if (!job.stumm) await sende(t, `➡️ an ${topic(w.ziel).name} weitergegeben`).catch(() => {});
+            await weitergeben({ ...w, rueck: { gruppe }, stumm: job.stumm });
           }
         }
       }

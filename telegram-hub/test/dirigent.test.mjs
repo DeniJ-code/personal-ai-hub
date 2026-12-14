@@ -82,3 +82,13 @@ test("notiere schreibt Tagesdatei und löscht alte (> 14 Tage)", () => {
   assert.ok(zeile.frage.length <= 400);
   assert.equal(existsSync(join(dir, "tagebuch", "2026-11-01.jsonl")), false);
 });
+
+test("stille Gruppe (Abendrunde): Rücklauf erlaubt STILL", () => {
+  const sp = speicher();
+  const id = neueGruppe(sp, { runde: 1, ziele: ["jobs"], stumm: true });
+  const g = ergebnis(sp, id, "jobs", "Gedächtnis aktualisiert");
+  assert.equal(g.stumm, true);
+  assert.match(ruecklaufText(g), /nur mit dem Wort STILL/);
+  const laut = ergebnis(sp, neueGruppe(sp, { runde: 1, ziele: ["jobs"] }), "jobs", "x");
+  assert.doesNotMatch(ruecklaufText(laut), /STILL/);
+});
