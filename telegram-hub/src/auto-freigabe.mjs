@@ -12,8 +12,15 @@
 //   • Lesen (Read/Grep/Glob) überall ohne Knopf, außer an Orten mit Geheimnissen. Sperren (deny) der Ordner gelten weiter.
 //   • Ohne Sandbox (reine Lese-Topics): mehr reine Lese-Befehle ohne Knopf, Schreiben weiter per Knopf.
 import { existsSync, readFileSync, realpathSync } from "node:fs";
+//   • Dirigent: Gedächtnis im eigenen Ordner (CLAUDE.md, AGENTS.md, ~/.claude/projects/<ordner>/memory/) ohne Knopf;
+//     reine Lese-Befehle auch im Bot-Ordner ohne Knopf (außer Geheimnisse, auftraege/).
 import { resolve, dirname, basename, join, sep } from "node:path";
-import { APP } from "./zentrale.mjs";
+import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
+
+// Bot-Ordner (wie in telegram.mjs, aber ohne Telegram-Import – testbar)
+const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const HOME = process.env.HOME_FUER_TEST || homedir();
 
 // Pfad auflösen (auch Symlinks), auch wenn die Datei noch nicht existiert
 function echterPfad(pfad, basis) {
@@ -27,12 +34,18 @@ function echterPfad(pfad, basis) {
 const innerhalb = (pfad, ordner) => pfad === ordner || pfad.startsWith(ordner + sep);
 
 // Dateien, die nie ohne Knopf geändert werden: Regeln, Einstellungen, Geheimnisse, Git-Innereien, der Bot selbst
-function geschuetzt(pfad) {
+// gedaechtnis = true: CLAUDE.md und AGENTS.md sind erlaubt (Gedächtnis-Pflege mit Edit/Write)
+function geschuetzt(pfad, { gedaechtnis = false } = {}) {
   const teile = pfad.split(sep);
   const name = basename(pfad);
+  const regeln = gedaechtnis ? [".mcp.json", ".gitignore"] : ["CLAUDE.md", "AGENTS.md", ".mcp.json", ".gitignore"];
   return teile.includes(".git") || teile.includes(".claude") || name.startsWith(".env") ||
-    ["CLAUDE.md", "AGENTS.md", ".mcp.json", ".gitignore"].includes(name) ||
-    innerhalb(pfad, APP);
+    regeln.includes(name) || innerhalb(pfad, APP);
+}
+
+// Claude-Gedächtnis des Topic-Ordners: ~/.claude/projects/-srv-jobs/memory/
+function memoryOrdner(ordner) {
+  return join(HOME, ".claude/projects", ordner.replace(/[^A-Za-z0-9]/g, "-"), "memory");
 }
 
 // ---------- Bash-Befehl in einzelne Befehle zerlegen (mit Anführungszeichen) ----------
@@ -108,6 +121,8 @@ function gitOk(befehl) {
   return true;
 }
 function sandboxBefehlOk(befehl) {
+  // Der Bot-Ordner selbst bleibt beim Knopf, egal wie er heißt (Lesen geht vorher über istLesebefehl)
+  if (befehl.includes(APP)) return false;
   return !KNOPF_IMMER.some((r) => r.test(befehl)) && gitOk(befehl);
 }
 
@@ -115,7 +130,8 @@ function sandboxBefehlOk(befehl) {
 function geheim(pfad) {
   const name = basename(pfad);
   return name.startsWith(".env") || /\/\.ssh(\/|$)|\/\.config(\/|$)|\/\.gnupg(\/|$)|^\/etc\/(shadow|gshadow|sudoers)/.test(pfad) ||
-    pfad.startsWith("/home/claude/.claude/") && !pfad.includes("/projects/") || /credentials|\.key$|\.session$/.test(name);
+    pfad.startsWith("/home/claude/.claude/") && !pfad.includes("/projects/") || /credentials|\.key$|\.session$/.test(name) ||
+    innerhalb(pfad, join(APP, "auftraege"));
 }
 
 // ---------- Welche Befehle sind harmlos? ----------
@@ -136,6 +152,8 @@ function befehlOk(w, ordner, darfSchreiben) {
   for (const x of args) {
     const wert = x.includes("=") && x.startsWith("-") ? x.split("=").slice(1).join("=") : x;
     if (wert === "/dev/null") continue;
+    // auch relative Pfade: nichts Geheimes lesen (z. B. „cat .env“)
+    if (nurLesen && !wert.startsWith("-") && geheim(echterPfad(wert, ordner) || "/")) return false;
     if (wert.startsWith("/") || wert.startsWith("~") || wert.split("/").includes("..")) {
       const p = echterPfad(wert.replace(/^~/, "/nicht-erlaubt"), ordner);
       if (!p) return false;
@@ -167,6 +185,14 @@ function befehlOk(w, ordner, darfSchreiben) {
   return false;
 }
 
+const GEHEIM_TEXT = /\.env\b|\.ssh|\.config\/|\.gnupg|credentials|\.session\b|\.key\b|auftraege|konto\/|\/\.claude\/(?!projects\/)/;
+function istLesebefehl([cmd, ...args]) {
+  if (NUR_LESEN.has(cmd) || cmd === "find" || cmd === "sed" || cmd === "cd" || cmd === "rg") return true;
+  if (cmd !== "git") return false;
+  const sub = args.find((a) => !a.startsWith("-") && a !== "--no-pager");
+  return GIT_LESEN.has(sub || "");
+}
+
 // Ergebnis: Text für das Protokoll, wenn automatisch erlaubt – sonst null (dann Knopf).
 export function automatischErlaubt(t, toolName, input = {}) {
   const art = t.freigabe;
@@ -179,7 +205,10 @@ export function automatischErlaubt(t, toolName, input = {}) {
     const p = input.file_path || input.notebook_path;
     if (!p) return null;
     const echt = echterPfad(p, ordner);
-    if (!echt || !innerhalb(echt, ordner) || geschuetzt(echt)) return null;
+    if (!echt) return null;
+    const mem = memoryOrdner(ordner);
+    if (innerhalb(echt, mem) && echt.endsWith(".md")) return `${toolName} Gedächtnis ${basename(echt)}`;
+    if (!innerhalb(echt, ordner) || geschuetzt(echt, { gedaechtnis: true })) return null;
     return `${toolName} ${echt.slice(ordner.length + 1)}`;
   }
 
@@ -193,6 +222,11 @@ export function automatischErlaubt(t, toolName, input = {}) {
   if (toolName === "Bash") {
     if (input.dangerouslyDisableSandbox) return null;
     const roh = String(input.command || "");
+    // Reine Lese-Befehle (auch im Bot-Ordner) ohne Knopf – außer Geheimnisse
+    const nurLesen = zerlege(roh);
+    if (nurLesen && !GEHEIM_TEXT.test(roh) && nurLesen.every((w) => istLesebefehl(w) && befehlOk(w, ordner, false))) {
+      return `Bash (lesen) ${roh.replace(/\s+/g, " ").slice(0, 80)}`;
+    }
     if (art === "ordner" && sandboxErzwungen(ordner)) {
       if (!sandboxBefehlOk(roh)) return null;
       return `Bash (Sandbox) ${roh.replace(/\s+/g, " ").slice(0, 80)}`;
@@ -205,4 +239,4 @@ export function automatischErlaubt(t, toolName, input = {}) {
   return null;
 }
 
-export const _test = { zerlege, sandboxBefehlOk };
+export const _test = { zerlege, sandboxBefehlOk, memoryOrdner };

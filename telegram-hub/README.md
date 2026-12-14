@@ -30,9 +30,10 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | Feature | How it works |
 |---|---|
 | **One topic = one agent** | Each topic is mapped to a folder (`config/topics.json`). A message starts `claude -p` in that folder and the session is resumed, so the agent remembers the conversation. |
-| **Router agent** | The 🧭 *Zentrale* topic does not do specialist work itself. It hands tasks to the right topic with a `WEITERGABE: <topic> \| <task>` line, which the bot forwards automatically. |
+| **Conductor agent** | The 🧭 *Zentrale* topic is one brain for all topics (`src/dirigent.mjs`). It reads every topic's folder itself and hands anything that writes to the right topic with a `WEITERGABE: <topic> \| <task>` line. When the topics are done, their results come **back** to the Zentrale automatically (parallel tasks are collected, max. 3 rounds, partial results after 20 min), so it can summarise or take the next step. |
+| **Shared situation file** | The Zentrale keeps a short `lage/LAGE.md` (priorities, dates, decisions). It is added to every topic's instructions, so all agents share the same picture. A scheduled evening round updates it from a 14-day diary of all conversations and sends memory-maintenance tasks to topics. |
 | **Human in the loop** | Risky tool calls (deleting, pushing, installing, writing outside the folder) go through a small **MCP permission server**. The bot shows ✅/❌ buttons in Telegram and waits for my answer (no answer in 15 min = no). While an approval is waiting, the agent's own 15-minute run limit is paused. |
-| **Auto-approval for safe steps** | Read-only commands and edits inside the agent's own sandboxed folder run without a button (`src/auto-freigabe.mjs`), so I don't have to tap 15 times. |
+| **Auto-approval for safe steps** | Read-only commands and edits inside the agent's own sandboxed folder run without a button (`src/auto-freigabe.mjs`), so I don't have to tap 15 times. Agents may also keep their own memory (`CLAUDE.md`, `AGENTS.md`, Claude memory) up to date without a button; security settings (`.claude/settings.json`) and secrets always need ✅. Tests: `node --test test/`. |
 | **Voice messages** | Voice notes are transcribed locally with `faster-whisper` (German + Russian, also mixed) and sent to the agent as text. |
 | **Files & photos** | Files sent to a topic land in that topic's inbox and are passed to the agent. |
 | **Reminders & scheduled runs** | Reminders with buttons (`config/erinnerungen.json`) and scheduled agent runs (`config/selbststarts.json`), e.g. a weekly news digest every Saturday. |
@@ -44,7 +45,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Switch topics off** | `/deaktivieren` pauses a topic (no chat, no scheduled runs, no fixed reminders), `/aktivieren` turns it back on. Cron scripts check it with `bin/topic-aktiv <topic> \|\| exit 0`. |
 | **Lead status buttons** | The [lead radar](../lead-radar/) posts each freelance lead with buttons (✉️ replied · 💬 got an answer · ✅ order · ❌ not a fit). The bot handles `ld:` callbacks in `src/lead-knopf.mjs`, saves the status and marks the chosen button. |
 | **Script notifications** | Cron jobs report into topics with `bin/tg-melden`. |
-| **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. |
+| **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. With `--warten` the script waits for the agent's result and prints it. |
 
 ## Architecture
 
@@ -85,7 +86,8 @@ the user interface: every topic is one project, and I can talk to each agent lik
 ```
 bin/        bot.mjs (main loop), tg-melden (notify from scripts), auftrag (send a task from the terminal)
 src/        claude-lauf.mjs (agent runs + approval), freigabe-mcp.mjs (MCP permission server),
-            auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, instagram-post.mjs, lead-knopf.mjs
+            dirigent.mjs (return channel, situation file, diary), auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, instagram-post.mjs, lead-knopf.mjs
+test/       node --test (conductor logic, auto-approval rules)
 sprache/    transkribiere.py (voice → text)
 konto/      Telethon scripts for /clear
 config/     *.example.json – copy to *.json and adapt
@@ -115,7 +117,8 @@ Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Daru
 
 **Was es kann:**
 - Ein Topic = ein Agent, der im passenden Ordner arbeitet und sich an das Gespräch erinnert
-- Die 🧭 Zentrale verteilt Aufgaben automatisch an das richtige Topic
+- Die 🧭 Zentrale ist der Dirigent: liest alle Ordner selbst, verteilt Schreibendes an das richtige Topic und bekommt die Ergebnisse automatisch zurück
+- Gemeinsames Lagebild (`lage/LAGE.md`) für alle Topics, Abendrunde pflegt es und das Gedächtnis der Topics
 - Riskante Schritte nur nach ✅ in Telegram (eigener MCP-Freigabe-Server), harmlose laufen automatisch
 - Sprachnachrichten werden lokal mit Whisper in Text umgewandelt (Deutsch/Russisch)
 - Aufträge aus dem Terminal (`bin/auftrag`), auf Wunsch mit zusätzlichem Leseordner nur für diesen Auftrag (`--lesen`)

@@ -4,6 +4,7 @@
 #   bin/auftrag jobs "Suche neue Junior-Stellen in Wien"
 #   bin/auftrag neustart          → Bot startet neu, sobald kein Claude-Lauf aktiv ist (ohne sudo)
 #   bin/auftrag --lesen /srv/… <topic> "…"  → Topic darf diesen Ordner für den Auftrag zusätzlich lesen (mehrfach möglich)
+#   bin/auftrag --warten <topic> "…"   → wartet auf das Ergebnis des Topics und gibt es aus (max. WARTEN_MIN, Standard 15 min)
 # Erlaubt: alle Topics aus config/topics.json (der Bot prüft das Ziel beim Abholen).
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)/auftraege"
@@ -17,7 +18,10 @@ if [[ "${1:-}" == "neustart" ]]; then
   exit 0
 fi
 lesen=()
-while [[ "${1:-}" == "--lesen" ]]; do lesen+=("$(realpath "$2")"); shift 2; done
+warten=""
+while [[ "${1:-}" == "--lesen" || "${1:-}" == "--warten" ]]; do
+  if [[ "$1" == "--warten" ]]; then warten="$(date +%s%N)"; shift; else lesen+=("$(realpath "$2")"); shift 2; fi
+done
 if [[ $# -lt 2 ]]; then
   echo "Aufruf: bin/auftrag <topic> \"<Auftrag>\"   oder   bin/auftrag neustart" >&2
   exit 1
@@ -25,7 +29,22 @@ fi
 ziel="$1"; shift
 [[ "$ziel" =~ ^[a-z0-9_-]+$ ]] || { echo "Ungültiger Topic-Name: $ziel" >&2; exit 1; }
 datei="$DIR/$(date +%s%N)-$ziel.json"
-python3 -c 'import json,sys; json.dump({"ziel":sys.argv[1],"auftrag":sys.argv[2],"lesen":sys.argv[4:]}, open(sys.argv[3],"w",encoding="utf-8"), ensure_ascii=False)' "$ziel" "$*" "$datei.tmp" "${lesen[@]}"
+python3 -c 'import json,sys; json.dump({"ziel":sys.argv[1],"auftrag":sys.argv[2],"antwort":sys.argv[4],"lesen":sys.argv[5:]}, open(sys.argv[3],"w",encoding="utf-8"), ensure_ascii=False)' "$ziel" "$*" "$datei.tmp" "$warten" "${lesen[@]}"
 chmod 600 "$datei.tmp"
 mv "$datei.tmp" "$datei"
 echo "Auftrag an $ziel abgelegt."
+[[ -n "$warten" ]] || exit 0
+ergebnis="$DIR/ergebnisse/$warten.txt"
+ende=$(( $(date +%s) + ${WARTEN_MIN:-15} * 60 ))
+echo "Warte auf das Ergebnis (max. ${WARTEN_MIN:-15} min) …"
+while (( $(date +%s) < ende )); do
+  if [[ -f "$ergebnis" ]]; then
+    echo "──── Ergebnis von $ziel ────"
+    cat "$ergebnis"; echo
+    rm -f "$ergebnis"
+    exit 0
+  fi
+  sleep 5
+done
+echo "Kein Ergebnis in ${WARTEN_MIN:-15} min (läuft evtl. noch; Antwort steht im Topic)." >&2
+exit 2

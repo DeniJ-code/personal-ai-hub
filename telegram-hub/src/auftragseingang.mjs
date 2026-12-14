@@ -48,7 +48,10 @@ export async function pruefeAuftraege() {
     const lesen = [].concat(a.lesen || []).map(String).filter((o) => {
       try { return /^\/srv\/[^.]/.test(o) && !o.includes("..") && statSync(o).isDirectory(); } catch { return false; }
     }).slice(0, 5);
-    await weitergeben({ ziel, auftrag: text, lesen }, "🗂️ Terminal");
+    // --warten: Ergebnis als Datei in auftraege/ergebnisse/<id>.txt (bin/auftrag gibt es aus)
+    const id = String(a.antwort || "");
+    const rueck = /^[0-9a-z-]{1,40}$/.test(id) ? { datei: join(ORDNER, "ergebnisse", `${id}.txt`) } : null;
+    await weitergeben({ ziel, auftrag: text, lesen, rueck }, "🗂️ Terminal");
   }
 }
 

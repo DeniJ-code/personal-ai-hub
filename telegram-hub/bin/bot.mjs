@@ -19,7 +19,7 @@ import {
 import { pruefe, knopf, parseErinnere, neueEinmalige, offeneEinmalige } from "../src/erinnerungen.mjs";
 import {
   auftrag, neuesGespraech, wahl, setzeWahl, MODELLE, AUFWAENDE, alleZuruecksetzen, status,
-  starteFreigabeServer, freigabeKnopf,
+  starteFreigabeServer, freigabeKnopf, pruefeRuecklaeufe,
 } from "../src/claude-lauf.mjs";
 import { pruefeAuftraege, neustartFaellig, neustartQuittieren } from "../src/auftragseingang.mjs";
 import { morgenuebersicht, pruefeUebersicht } from "../src/uebersicht.mjs";
@@ -390,6 +390,7 @@ async function takt() {
       await pruefePomodoro();
       await pruefeSelbststarts();
       await pruefeAuftraege();
+      await pruefeRuecklaeufe();
       pruefeAnmeldung().catch((e) => log("Anmeldung", e.message)); // läuft kurz nebenher
       await pruefeInstagramAusgang().catch((e) => log("Instagram-Ausgang", e.message));
       await pruefeInstagramVorschau().catch((e) => log("Instagram-Vorschau", e.message));

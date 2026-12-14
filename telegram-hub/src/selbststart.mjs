@@ -2,7 +2,8 @@
 // (z. B. Wochenrückblick So 20:00). Der Besitzer antwortet einfach im Topic.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APP, topic, ueberblick, wien, lade, speichere, istAktiv } from "./zentrale.mjs";
+import { APP, STATE, topic, ueberblick, wien, lade, speichere, istAktiv } from "./zentrale.mjs";
+import { tagebuchPfad } from "./dirigent.mjs";
 import { auftrag } from "./claude-lauf.mjs";
 import { pomodoroWoche } from "./pomodoro.mjs";
 
@@ -40,7 +41,8 @@ export async function pruefeSelbststarts(jetzt = new Date()) {
     if (!istAktiv(s.topic)) continue; // Topic mit /deaktivieren ausgeschaltet
     const t = topic(s.topic);
     await ueberblick(s.topic, "Selbststart (Agent beginnt das Gespräch)");
-    await auftrag(t, s.prompt.replaceAll("{KW}", kalenderwoche(w.tag)).replaceAll("{POMODORO}", pomodoroWoche(w.tag)), null);
+    await auftrag(t, s.prompt.replaceAll("{KW}", kalenderwoche(w.tag)).replaceAll("{POMODORO}", pomodoroWoche(w.tag))
+      .replaceAll("{TAGEBUCH}", tagebuchPfad(STATE, w.tag)), null);
   }
 }
 
