@@ -33,7 +33,7 @@
   <g font-size="14" fill="#e2e8f0">
     <rect x="58" y="226" width="194" height="42" rx="10" fill="#334155"/>
     <circle cx="80" cy="247" r="7" fill="#a78bfa"/><text x="96" y="252">Zentrale</text>
-    <text x="232" y="252" font-size="11" fill="#a78bfa" text-anchor="end">router</text>
+    <text x="232" y="252" font-size="11" fill="#a78bfa" text-anchor="end">conductor</text>
     <rect x="58" y="276" width="194" height="42" rx="10" fill="#273449"/>
     <circle cx="80" cy="297" r="7" fill="#34d399"/><text x="96" y="302">Jobs</text>
     <rect x="58" y="326" width="194" height="42" rx="10" fill="#273449"/>
@@ -81,8 +81,8 @@
 
   <rect x="790" y="210" width="350" height="78" rx="12" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5"/>
   <text x="808" y="240" font-size="14" font-weight="700" fill="#ede9fe">Zentrale agent</text>
-  <text x="808" y="262" font-size="12" fill="#c4b5fd">does not do the work itself –</text>
-  <text x="808" y="279" font-size="12" fill="#c4b5fd">hands each task to the right topic</text>
+  <text x="808" y="262" font-size="12" fill="#c4b5fd">reads every topic, hands work on –</text>
+  <text x="808" y="279" font-size="12" fill="#c4b5fd">and gets the results back</text>
 
   <g font-size="14">
     <rect x="790" y="330" width="350" height="56" rx="12" fill="#052e2b" stroke="#34d399" stroke-width="1.5"/>

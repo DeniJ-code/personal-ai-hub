@@ -58,7 +58,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **1. You write** | 📱 Telegram topic | You send text, a voice note or a file into a topic, e.g. *💼 Jobs*. |
 | **2. The bot receives it** | ⚙️ `bin/bot.mjs` | The bot picks it up via long polling (no open port). Voice notes are turned into text locally with faster-whisper. |
 | **3. The right agent starts** | 🤖 `src/claude-lauf.mjs` | The topic decides the folder. The bot runs `claude -p` there and resumes the topic's session, so the agent remembers the conversation. |
-| **4. Zentrale hands over** | 🧭 router agent | Messages in *Zentrale* are not answered by a specialist. The router writes `WEITERGABE: jobs \| …` and the bot passes the task on automatically. |
+| **4. Zentrale conducts** | 🧭 conductor agent | The *Zentrale* answers read-only questions across all topics itself. Work that changes something goes to the right topic with `WEITERGABE: jobs \| …`; the bot passes it on and brings the result back to the Zentrale, which sums it up. |
 | **5. You approve risky steps** | 🔐 `src/freigabe-mcp.mjs` | Before deleting, pushing or installing, the agent asks the MCP approval server. You get **Allow / Deny** buttons in Telegram. Safe steps (reading, editing inside its own folder) run automatically. |
 | **6. The answer comes back** | 📱 same topic | Short and phone-friendly. A one-line log entry goes to the read-only *Overview* topic. |
 
