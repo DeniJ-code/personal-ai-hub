@@ -12,6 +12,9 @@ const T = "mcp__claude_ai_TickTick__";
 const WERKZEUGE = ["list_projects", "get_project_with_undone_tasks", "list_undone_tasks_by_date",
   "list_undone_tasks_by_time_query", "filter_tasks", "get_task_by_id",
   "get_tool_details", "get_user_preference"].map((n) => T + n);
+const KEIN_TICKTICK = "TICKTICK_FEHLT";
+const VERSUCHE = 3;
+const PAUSE_MS = 60 * 1000;
 
 function uhrzeitFuer(wochentag) {
   return ["sa", "so"].includes(wochentag) ? "11:00" : "08:00";
@@ -67,6 +70,8 @@ export async function morgenuebersicht({ manuell = false } = {}) {
     : "nichts";
   const prompt = `Erstelle die Tagesübersicht für ${heute.tag} (${heute.wochentag}), Europe/Vienna. Sie erscheint in Telegram.
 1. Lies in TickTick (nur lesen!) die heute fälligen und überfälligen Aufgaben (alle Projekte). Gewohnheiten NICHT lesen und NICHT erwähnen.
+   Die TickTick-Werkzeuge (mcp__claude_ai_TickTick__…) lädst du mit ToolSearch. Meldet ToolSearch „still connecting“, such bis zu 6-mal erneut.
+   Bekommst du TickTick trotzdem nicht, gib NUR das Wort ${KEIN_TICKTICK} aus – keine Übersicht, nichts sonst.
 2. Schreib die Übersicht auf Deutsch, kurz, ohne Markdown-Überschriften, ohne Tabellen, ohne **fett**. Genau dieser Aufbau, nichts weiter:
 📋 Heute, <Wochentag> <TT.MM.>
 ✅ Aufgaben: (heute fällig, überfällige mit ⚠️; je Aufgabe eine Zeile mit Uhrzeit und Titel; russische Titel unverändert übernehmen; höchstens 10, Rest als „+ N weitere“)
@@ -80,7 +85,14 @@ ${erinnerungen.join("\n") || "keine"}
 Ereignisse seit der letzten Übersicht:
 ${neuesText}`;
 
-  const text = await claudeKurz(prompt);
+  // Der TickTick-Konnektor verbindet sich beim Start von claude -p oft erst nach einigen Sekunden.
+  // Dann neu versuchen (bis zu VERSUCHE-mal, mit Pause), statt „TickTick nicht erreichbar“ zu senden.
+  let text = null;
+  for (let versuch = 1; versuch <= VERSUCHE; versuch++) {
+    const antwort = await claudeKurz(prompt);
+    if (antwort && !antwort.includes(KEIN_TICKTICK)) { text = antwort; break; }
+    if (versuch < VERSUCHE) await new Promise((r) => setTimeout(r, PAUSE_MS));
+  }
   const t = topic("zentrale");
   const ersatz = `📋 Heute, ${heute.tag.split("-").reverse().join(".")}\n(TickTick konnte nicht gelesen werden)\n\n` +
     `⏰ Erinnerungen:\n${erinnerungen.join("\n") || "keine"}\n\n🆕 Seit der letzten Übersicht:\n${neuesText === "nichts" ? "Ruhig." : neuesText}`;
@@ -88,7 +100,7 @@ ${neuesText}`;
   status.uebersichtZeit = new Date().toISOString();
   if (!manuell) status.uebersichtTag = heute.tag;
   speichere("bot-status.json", status);
-  await ueberblick("zentrale", text ? "Morgenübersicht gesendet" : "Morgenübersicht ohne TickTick (Claude-Fehler)", { messageId: id, fehler: !text });
+  await ueberblick("zentrale", text ? "Morgenübersicht gesendet" : `Morgenübersicht ohne TickTick (${VERSUCHE} Versuche gescheitert)`, { messageId: id, fehler: !text });
 }
 
 // vom Takt jede halbe Minute aufgerufen
@@ -101,5 +113,6 @@ export async function pruefeUebersicht(jetzt = new Date()) {
   if (w.hhmm > "14:00") { status.uebersichtTag = w.tag; speichere("bot-status.json", status); return; }
   status.uebersichtTag = w.tag; // vorher setzen: nie doppelt
   speichere("bot-status.json", status);
-  await morgenuebersicht();
+  // nebenher laufen lassen: mit Wiederholungen kann es einige Minuten dauern, der Takt soll nicht warten
+  morgenuebersicht().catch((e) => console.log(new Date().toISOString(), "Morgenübersicht", e.message));
 }
