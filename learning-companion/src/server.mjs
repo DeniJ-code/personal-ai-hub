@@ -25,7 +25,7 @@ const PUBLIC = join(APP_ORDNER, 'public');
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
 // /vendor/<alias>/… -> node_modules/<paket>/…
 // mermaid: node_modules/mermaid/dist/…, sonst public/vendor/mermaid.min.js (Seite fällt ohne beides auf Code-Blöcke zurück)

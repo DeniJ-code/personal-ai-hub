@@ -14,6 +14,7 @@ Self-hosted, gamified learning companion for a personal study path. Chapters, XP
 - **Sandbox exercises**: rootless Docker containers (no network, read-only, time-limited), terminal in the browser with xterm.js over WebSocket; a small catalog of git/linux tasks with `setup.sh`/`check.sh`.
 - **Chapter summaries** are exported as Markdown to an Obsidian-style inbox folder.
 - **Access only via Tailscale**: the server binds to localhost, host check locally, `Tailscale-User-Login` check behind `tailscale serve`.
+- **Installable app (PWA)**: web manifest, icons and a network-first service worker (pages, styles, scripts and fonts stay available on a weak connection; API and terminal are never cached). Responsive layout with a light and a dark theme.
 
 ## Architecture
 
@@ -56,6 +57,6 @@ MIT, see `LICENSE`.
 
 ## Deutsch (kurz)
 
-Selbst gehostete, spielerische Lern-Begleiter-App: Kapitel, XP, Ränge, Skill-Baum mit Rost, Serie mit Freeze-Tagen, Wiederholungsfragen und Tempo-Anzeige. KI-Tutor über die Claude-Code-CLI (nur Lesen, pfadgebunden, Modus „gemischt“), Spracheingabe mit lokalem faster-whisper-Worker, Übungen in rootless Docker mit xterm.js-Terminal, Kapitel-Zusammenfassungen in einen Obsidian-Eingang, Zugriff nur über Tailscale.
+Selbst gehostete, spielerische Lern-Begleiter-App: Kapitel, XP, Ränge, Skill-Baum mit Rost, Serie mit Freeze-Tagen, Wiederholungsfragen und Tempo-Anzeige. KI-Tutor über die Claude-Code-CLI (nur Lesen, pfadgebunden, Modus „gemischt“), Spracheingabe mit lokalem faster-whisper-Worker, Übungen in rootless Docker mit xterm.js-Terminal, Kapitel-Zusammenfassungen in einen Obsidian-Eingang, Zugriff nur über Tailscale. Als App installierbar (PWA), helles und dunkles Theme, fürs Handy angepasst.
 
 Start: `npm install`, Config aus `config/config.example.json` kopieren, Lernpfad aus `beispiel/lernpfad.example.json` nach `daten/lernpfad.json`, `npm start`. Tests: `npm test`.
