@@ -1,6 +1,6 @@
 // Service Worker: macht die Seite installierbar und hält Seiten/CSS/JS/Schriften für schlechten Empfang vor.
 // Netz zuerst, Cache nur als Rückfall. API, Terminal (WebSocket) und alles andere laufen unverändert durch.
-const CACHE = 'lernpfad-1';
+const CACHE = 'lernpfad-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
