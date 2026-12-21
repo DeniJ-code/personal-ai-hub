@@ -1,11 +1,11 @@
 // Seite „Помощник“: Verlauf links, Chat in der Mitte, Kontext einklappbar. Nur DOM-Knoten, kein innerHTML mit Daten.
 import { initThema } from './thema.mjs';
+import { zeigeStatus } from './kopf.mjs';
 import { rendereMarkdown, versteckeAuswertung } from './markdown.mjs';
 import { rendereMermaidBloecke } from './mermaid-render.mjs';
 import { startAufnahme, aufnahmeMoeglich } from './aufnahme.mjs';
 
 const $ = (id) => document.getElementById(id);
-const zahl = new Intl.NumberFormat('ru-RU');
 const datum = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: 'Europe/Vienna' });
 
 function el(tag, attrs = {}, ...kinder) {
@@ -31,8 +31,7 @@ const z = { chat: null, neu: { art: 'frei', lektionId: null }, modell: 'sonnet',
 async function kopf() {
   try {
     const s = await api('/api/status');
-    $('serie').textContent = `${s.serie.tage} дн. подряд`;
-    $('rang').textContent = `${s.rang.name} · ${zahl.format(s.xp)} XP`;
+    zeigeStatus(s);
     return s;
   } catch { return null; }
 }

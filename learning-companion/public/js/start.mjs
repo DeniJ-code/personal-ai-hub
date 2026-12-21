@@ -1,7 +1,7 @@
 // Startseite "Мой путь": holt /api/status und baut die Karten (nur textContent, kein innerHTML mit Daten).
 import { initThema } from './thema.mjs';
+import { zeigeStatus } from './kopf.mjs';
 
-const zahl = new Intl.NumberFormat('ru-RU');
 const dezimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
 
 function el(tag, attrs = {}, ...kinder) {
@@ -17,11 +17,6 @@ function el(tag, attrs = {}, ...kinder) {
 const balken = (anteil, extra = '') => el('div', { class: 'balken', style: extra }, el('div', { style: `width:${Math.round(anteil * 100)}%` }));
 
 // 1 день, 2 дня, 5 дней
-function tage(n) {
-  const m10 = n % 10, m100 = n % 100;
-  const wort = m10 === 1 && m100 !== 11 ? 'день' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'дня' : 'дней';
-  return `${n} ${wort} подряд`;
-}
 function lektionen(n) {
   const m10 = n % 10, m100 = n % 100;
   return m10 === 1 && m100 !== 11 ? 'урок' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'урока' : 'уроков';
@@ -33,8 +28,7 @@ function voprosy(n) {
 const name = (id) => (id.length <= 3 ? id.toUpperCase() : id[0].toUpperCase() + id.slice(1));
 
 function kopf(s) {
-  document.getElementById('serie').textContent = tage(s.serie.tage);
-  document.getElementById('rang').textContent = `${s.rang.name} · ${zahl.format(s.xp)} XP`;
+  zeigeStatus(s);
 }
 
 // Schalter für die Tempo-Zeile (PUT /api/einstellungen); nur textContent, danach Status neu laden

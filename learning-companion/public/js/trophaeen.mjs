@@ -1,5 +1,6 @@
 // Trophäen-Seite: Kapitel mit Boss-Projekt, Status und GitHub-Link (nur textContent, kein innerHTML mit Daten).
 import { initThema } from './thema.mjs';
+import { zeigeStatus } from './kopf.mjs';
 
 function el(tag, attrs = {}, ...kinder) {
   const e = document.createElement(tag);
@@ -51,8 +52,7 @@ async function laden() {
     if (!t.ok || !s.ok) throw new Error('fehler');
     const liste = await t.json();
     const status = await s.json();
-    document.getElementById('serie').textContent = `${status.serie.tage} дн.`;
-    document.getElementById('rang').textContent = `${status.rang.name} · ${status.xp} XP`;
+    zeigeStatus(status);
     inhalt.replaceChildren(el('h1', {}, 'Трофеи'), el('div', { class: 'troph-liste' }, ...liste.map(karte)));
   } catch {
     inhalt.replaceChildren(el('p', { class: 'fehler' }, 'Не удалось загрузить данные. Обнови страницу.'));

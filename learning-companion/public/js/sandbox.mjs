@@ -1,6 +1,7 @@
 // Seite „Песочница“: Aufgabe + Checkliste links, Terminal (xterm) rechts bzw. Mermaid-Editor mit Vorschau.
 // Nur DOM-Knoten und textContent, kein innerHTML mit Daten.
 import { initThema } from './thema.mjs';
+import { zeigeStatus } from './kopf.mjs';
 import { ladeMermaid } from './mermaid-render.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -26,8 +27,7 @@ const z = { fit: null, aufgabe: null, containerId: null, term: null, ws: null, e
 async function kopf() {
   try {
     const s = await api('/api/status');
-    $('serie').textContent = `${s.serie.tage} дн.`;
-    $('rang').textContent = `${s.rang.name} · ${s.xp} XP`;
+    zeigeStatus(s);
     return s;
   } catch { return null; }
 }

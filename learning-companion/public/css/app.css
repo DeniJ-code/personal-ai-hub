@@ -193,10 +193,19 @@ body.seite-helfer { display: flex; flex-direction: column; }
 /* Vorläufiger Text der Spracheingabe bis "Стоп" */
 .hf-eingabe #frage.vorlaeufig { color: var(--muted); font-style: italic; }
 
-/* Handy: Kopf in zwei Zeilen – Logo + Status oben, Menü darunter */
+/* Handy: Kopf in zwei Zeilen – Logo + Status oben, Menü darunter.
+   Status bekommt den Rest der ersten Zeile (flex-basis 0), lange Texte werden gekürzt statt umzubrechen. */
 @media (max-width: 640px) {
   header.kopf { gap: 10px 12px; }
-  header.kopf .logo { order: 1; }
-  header.kopf .status { order: 2; gap: 8px; }
+  header.kopf .logo { order: 1; flex: none; }
+  header.kopf .status { order: 2; gap: 6px; flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; }
+  header.kopf .status .pille { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; padding: 5px 9px; }
+  header.kopf .status .pille.serie { flex: none; }
+  header.kopf .status .lang { display: none; }
+  header.kopf .status .knopf-icon { flex: none; width: 40px; height: 40px; }
   header.kopf nav.menue { order: 3; flex-basis: 100%; gap: 18px; overflow-x: auto; }
+  header.kopf nav.menue a { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  header.kopf nav.menue { gap: 12px; font-size: 13px; }
 }
