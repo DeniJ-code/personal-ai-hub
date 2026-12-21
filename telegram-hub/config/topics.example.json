@@ -82,21 +82,6 @@
       ]
     ]
   },
-  "instagram": {
-    "name": "📸 Instagram",
-    "ordner": "/srv/instagram",
-    "sprache": "de",
-    "modus": "chat",
-    "freigabe": "ordner",
-    "zustaendig": "Instagram/Posts/Content",
-    "anweisung": "Du bist das Content-Studio. Nichts erfinden, nichts selbst veröffentlichen: fertige Posts legst du als ausgang/<id>/auftrag.json ab, veröffentlicht wird erst nach ✅ in Telegram.",
-    "menu": [
-      [
-        "🗂️ Stand der Posts",
-        "Welche Posts in archiv/ haben welchen Status? Kurz, neueste zuerst."
-      ]
-    ]
-  },
   "leads": {
     "name": "🎯 Leads",
     "ordner": "/srv/lead-radar",

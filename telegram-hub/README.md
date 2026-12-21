@@ -12,7 +12,7 @@ with approval buttons for anything risky, voice messages, reminders and schedule
 
 ## Why I built it
 
-I run several small AI projects on a VPS (job search, news digest, notes, a content studio for Instagram, learning).
+I run several small AI projects on a VPS (job search, news digest, notes, learning).
 Opening a terminal for each of them was too slow – especially on my phone. So I turned a Telegram group into
 the user interface: every topic is one project, and I can talk to each agent like in a chat.
 
@@ -38,8 +38,6 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Files & photos** | Files sent to a topic land in that topic's inbox and are passed to the agent. |
 | **Reminders & scheduled runs** | Reminders with buttons (`config/erinnerungen.json`) and scheduled agent runs (`config/selbststarts.json`), e.g. a weekly news digest every Saturday. |
 | **Daily overview** | Morning summary (tasks from TickTick, reminders, what happened since yesterday; retried in the background if the TickTick connector is still connecting) and an evening report in a read-only 👁️ *Überblick* topic. |
-| **Preview before publishing** | When a post is finished, the content agent drops `vorschau/<id>/vorschau.json`; the bot shows slides (or the whole reel as a video, downscaled for Telegram's 50 MB bot limit if needed) + caption with one button “📤 To publishing”, which starts the ✅ flow. |
-| **Publishing with approval** | The content agent never publishes. It drops a job file; the bot sends a preview with ✅/❌, and only after ✅ it publishes via the Instagram Graph API through a temporary Cloudflare quick tunnel. |
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
 | **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
 | **Switch topics off** | `/deaktivieren` pauses a topic (no chat, no scheduled runs, no fixed reminders), `/aktivieren` turns it back on. Cron scripts check it with `bin/topic-aktiv <topic> \|\| exit 0`. |
@@ -70,7 +68,6 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | 📋 Daily overview | `src/uebersicht.mjs` | Morning summary and evening report |
 | 🔑 Login watchdog | `src/anmeldung.mjs` | Warns 3 days before the Claude login expires |
 | 📣 Notifications | `bin/tg-melden` | Cron jobs post their results into the right topic |
-| 📤 Publishing | `src/instagram-post.mjs` | Preview → ✅ → publish via Instagram Graph API |
 
 ## Tech stack
 
@@ -79,14 +76,13 @@ the user interface: every topic is one project, and I can talk to each agent lik
 - **MCP** (Model Context Protocol) – custom permission server over stdio
 - **Python** – `faster-whisper` for speech-to-text, `Telethon` for clearing a topic's history
 - **systemd** service, Linux sandbox (bubblewrap) per project folder
-- Instagram **Graph API**, **Cloudflare** quick tunnel
 
 ## Project structure
 
 ```
 bin/        bot.mjs (main loop), tg-melden (notify from scripts), auftrag (send a task from the terminal)
 src/        claude-lauf.mjs (agent runs + approval), freigabe-mcp.mjs (MCP permission server),
-            dirigent.mjs (return channel, situation file, diary), auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, instagram-post.mjs, lead-knopf.mjs
+            dirigent.mjs (return channel, situation file, diary), auto-freigabe.mjs, anmeldung.mjs, erinnerungen.mjs, selbststart.mjs, uebersicht.mjs, pomodoro.mjs, lead-knopf.mjs
 test/       node --test (conductor logic, auto-approval rules)
 sprache/    transkribiere.py (voice → text)
 konto/      Telethon scripts for /clear
@@ -112,7 +108,7 @@ deploy/     systemd unit, sudoers rule for restarting
 Jedes Topic ist ein eigener Claude-Code-Agent mit eigenem Ordner – mit Freigabe-Knöpfen für alles Riskante,
 Sprachnachrichten, Erinnerungen und Zeitplänen.
 
-**Warum?** Ich betreibe mehrere kleine KI-Projekte auf einem VPS (Jobsuche, News, Notizen, Content für Instagram, Lernen).
+**Warum?** Ich betreibe mehrere kleine KI-Projekte auf einem VPS (Jobsuche, News, Notizen, Lernen).
 Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Darum ist die Oberfläche jetzt Telegram.
 
 **Was es kann:**
@@ -123,14 +119,13 @@ Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Daru
 - Sprachnachrichten werden lokal mit Whisper in Text umgewandelt (Deutsch/Russisch)
 - Aufträge aus dem Terminal (`bin/auftrag`), auf Wunsch mit zusätzlichem Leseordner nur für diesen Auftrag (`--lesen`)
 - Erinnerungen mit Knöpfen, geplante Agenten-Läufe, Morgenübersicht und Tagesbilanz
-- Instagram-Posts erst nach Vorschau und ✅ veröffentlichen
 - Anmelde-Wächter: warnt 3 Tage bevor die 30-Tage-Anmeldung von Claude abläuft
 - Topics mit `/deaktivieren` pausieren (auch Selbststarts und feste Erinnerungen) und mit `/aktivieren` wieder einschalten (Skripte prüfen das mit `bin/topic-aktiv`)
 - Status-Knöpfe für Aufträge aus dem Lead-Radar (`src/lead-knopf.mjs`)
 - Skripte melden sich mit `bin/tg-melden` im passenden Topic
 
 **Was ich dabei gelernt habe:** Agenten über die Claude-Code-CLI steuern, ein eigenes MCP-Werkzeug bauen,
-Human-in-the-Loop-Freigaben, Linux-Dienste (systemd) und Sandboxing, Arbeiten mit APIs (Telegram, Instagram Graph API),
+Human-in-the-Loop-Freigaben, Linux-Dienste (systemd) und Sandboxing, Arbeiten mit APIs (Telegram),
 lokale Spracherkennung.
 
 ## License

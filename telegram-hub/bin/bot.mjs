@@ -26,7 +26,6 @@ import { morgenuebersicht, pruefeUebersicht } from "../src/uebersicht.mjs";
 import { pruefePomodoro, pomodoroKnopf } from "../src/pomodoro.mjs";
 import { pruefeSelbststarts } from "../src/selbststart.mjs";
 import { pruefeAnmeldung } from "../src/anmeldung.mjs";
-import { pruefeInstagramAusgang, instagramKnopf, instagramNochmal, pruefeInstagramVorschau, instagramVorschauKnopf } from "../src/instagram-post.mjs";
 import { leadKnopf } from "../src/lead-knopf.mjs";
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -307,12 +306,6 @@ async function rueckruf(cb) {
   try {
     if (cb.data?.startsWith("f:")) {
       antwort = await freigabeKnopf(cb);
-    } else if (cb.data?.startsWith("igv:")) {
-      antwort = await instagramVorschauKnopf(cb);
-    } else if (cb.data?.startsWith("ig:nochmal:")) {
-      antwort = await instagramNochmal(cb);
-    } else if (cb.data?.startsWith("ig:")) {
-      antwort = await instagramKnopf(cb);
     } else if (cb.data?.startsWith("ld:")) {
       antwort = await leadKnopf(cb);
     } else if (cb.data?.startsWith("p:")) {
@@ -392,8 +385,6 @@ async function takt() {
       await pruefeAuftraege();
       await pruefeRuecklaeufe();
       pruefeAnmeldung().catch((e) => log("Anmeldung", e.message)); // läuft kurz nebenher
-      await pruefeInstagramAusgang().catch((e) => log("Instagram-Ausgang", e.message));
-      await pruefeInstagramVorschau().catch((e) => log("Instagram-Vorschau", e.message));
       if (neustartFaellig()) {
         neustartQuittieren();
         log("Neustart angefordert (bin/auftrag neustart) – beende, systemd startet neu");

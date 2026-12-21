@@ -38,7 +38,7 @@ test("Regeln, Geheimnisse und fremdes Gedächtnis bleiben beim Knopf", () => {
 });
 
 test("Lese-Befehle im Bot-Ordner ohne Knopf", () => {
-  ok("Bash", { command: `grep -n "vorschau" ${APP}/src/instagram-post.mjs | head` });
+  ok("Bash", { command: `grep -n "lead" ${APP}/src/lead-knopf.mjs | head` });
   ok("Bash", { command: `sed -n 40,64p ${APP}/src/claude-lauf.mjs` });
   ok("Bash", { command: `ls -la ${APP}/src` });
 });
