@@ -1,0 +1,11 @@
+{
+  "name": "training",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Private Trainings-App (Plan, Sätze, Pausenzeit, Fortschritt) – nur lokal + Tailscale",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/"
+  }
+}

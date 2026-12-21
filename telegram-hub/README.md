@@ -41,7 +41,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
 | **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
 | **Switch topics off** | `/deaktivieren` pauses a topic (no chat, no scheduled runs, no fixed reminders), `/aktivieren` turns it back on. Cron scripts check it with `bin/topic-aktiv <topic> \|\| exit 0`. |
-| **Lead status buttons** | The [lead radar](../lead-radar/) posts each freelance lead with buttons (✉️ replied · 💬 got an answer · ✅ order · ❌ not a fit). The bot handles `ld:` callbacks in `src/lead-knopf.mjs`, saves the status and marks the chosen button. |
+| **Lead status buttons** | A script can post items (e.g. freelance leads) with buttons (✉️ replied · 💬 got an answer · ✅ order · ❌ not a fit). The bot handles `ld:` callbacks in `src/lead-knopf.mjs`, saves the status and marks the chosen button. |
 | **Script notifications** | Cron jobs report into topics with `bin/tg-melden`. |
 | **Tasks from the terminal** | `bin/auftrag <topic> "…"` hands a task to a topic agent. With `--lesen <folder>` the agent may additionally read that folder for this one task (e.g. source material), its permanent rights stay the same. With `--warten` the script waits for the agent's result and prints it. |
 
@@ -121,7 +121,7 @@ Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Daru
 - Erinnerungen mit Knöpfen, geplante Agenten-Läufe, Morgenübersicht und Tagesbilanz
 - Anmelde-Wächter: warnt 3 Tage bevor die 30-Tage-Anmeldung von Claude abläuft
 - Topics mit `/deaktivieren` pausieren (auch Selbststarts und feste Erinnerungen) und mit `/aktivieren` wieder einschalten (Skripte prüfen das mit `bin/topic-aktiv`)
-- Status-Knöpfe für Aufträge aus dem Lead-Radar (`src/lead-knopf.mjs`)
+- Status-Knöpfe für Einträge, die ein Skript postet, z. B. Freelance-Anfragen (`src/lead-knopf.mjs`)
 - Skripte melden sich mit `bin/tg-melden` im passenden Topic
 
 **Was ich dabei gelernt habe:** Agenten über die Claude-Code-CLI steuern, ein eigenes MCP-Werkzeug bauen,
