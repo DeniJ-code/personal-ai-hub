@@ -25,9 +25,10 @@ HINWEIS = {
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("Aufruf: transkribiere.py <audiodatei>")
-    # Audio selbst mit ffmpeg dekodieren (16 kHz, mono) – die PyAV-Version passt nicht zu faster-whisper
+    # Audio selbst mit ffmpeg dekodieren (16 kHz, mono) – die PyAV-Version passt nicht zu faster-whisper.
+    # Nur lokale Dateien: eine präparierte Datei (z. B. Playlist) darf ffmpeg keine Adressen oder anderen Dateien laden lassen.
     roh = subprocess.run(
-        ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", sys.argv[1], "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+        ["ffmpeg", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file,pipe", "-i", "file:" + sys.argv[1], "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
         capture_output=True, check=True,
     ).stdout
     audio = numpy.frombuffer(roh, dtype=numpy.float32)

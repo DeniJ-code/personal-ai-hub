@@ -13,6 +13,7 @@ const SPEICHER = { lade, speichere };
 // Lagebild: LAGE_DATEI oder <Ordner der Zentrale>/lage/LAGE.md (nicht ins Git aufnehmen)
 const LAGE = LAGE_DATEI || join(TOPICS.zentrale?.ordner || APP, "lage/LAGE.md");
 import { automatischErlaubt } from "./auto-freigabe.mjs";
+import { knopfText, alsPrompt, geheimSperren } from "./schutz.mjs";
 
 const CLAUDE = process.env.CLAUDE_BIN || "claude";
 const MAX_GLEICHZEITIG = Number(process.env.MAX_LAEUFE || 2);
@@ -102,14 +103,8 @@ const laufUhren = new Map(); // topic → { pause(), weiter() }
 const letzteFreigabe = new Map(); // Topic → Zeitpunkt der letzten Knopf-Nachricht (für die Antwort-Position)
 let PORT = 0;
 
-function kurz(werkzeug, input) {
-  const i = input || {};
-  if (i.file_path) return `Datei: ${i.file_path}`;
-  if (i.command) return `Befehl: ${String(i.command).slice(0, 600)}`;
-  if (i.url) return `Adresse: ${i.url}`;
-  const json = JSON.stringify(i);
-  return json.length > 600 ? json.slice(0, 600) + " …" : json;
-}
+// Knopf-Text: ganzer Befehl bzw. Datei-Inhalt (lang → Anfang + Ende mit Warnung), siehe schutz.mjs
+const kurz = (werkzeug, input) => knopfText(werkzeug, input);
 
 export function starteFreigabeServer() {
   return new Promise((fertig) => {
@@ -296,7 +291,7 @@ function claudeAufruf(t, text, { resume, modell, aufwand = "medium", ordner = nu
     },
   };
   const args = [
-    "-p", text,
+    "-p", alsPrompt(text),
     "--output-format", "stream-json", "--verbose", "--include-partial-messages",
     "--model", modell,
     "--effort", aufwand,
@@ -306,11 +301,14 @@ function claudeAufruf(t, text, { resume, modell, aufwand = "medium", ordner = nu
   ];
   const erlaubt = erlaubteWerkzeuge(t);
   if (erlaubt.length) args.push("--allowedTools", erlaubt.join(","));
+  // Geheimnisse (.env, Schlüssel, Anmeldungen) nie lesen – Claude Code fragt bei Read/Grep im Ordner sonst nicht
+  args.push("--disallowedTools", geheimSperren(APP).join(","));
   if (resume) args.push("--resume", resume);
   // Eingangsordner für geschickte Dateien bzw. Lese-Ordner aus einem Auftrag von außen (auch mehrere)
   for (const o of [].concat(ordner || [])) args.push("--add-dir", o);
 
-  const env = { ...process.env, TZ: "Europe/Vienna" };
+  // Jeder Bash-Aufruf startet wieder im Topic-Ordner: die Auto-Freigabe rechnet relative Pfade ab dort
+  const env = { ...process.env, TZ: "Europe/Vienna", CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: "1" };
   for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN"]) delete env[k];
 
   return new Promise((fertig) => {
