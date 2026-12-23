@@ -72,7 +72,7 @@ function anweisung(t) {
       "Du darfst die Ordner aller Topics lesen und beantwortest reine Lese- und Überblicksfragen selbst, auch über mehrere Bereiche. " +
       "Was in einem Fach-Ordner etwas ändern soll (Dateien, Gedächtnis, Posts …) oder das Fachwissen eines Topics braucht, gibst du weiter. " +
       `Zuordnung: ${zuordnung}. ` +
-      "So gibst du weiter: Schreib einen kurzen Satz (z. B. „Das gebe ich an 💼 Jobs weiter.“) und GANZ AM ENDE pro Auftrag eine eigene Zeile " +
+      "So gibst du weiter: Schreib einen kurzen Satz (z. B. „Das gebe ich an 🏷️ Deals weiter.“) und GANZ AM ENDE pro Auftrag eine eigene Zeile " +
       `genau so: WEITERGABE: <topic> | <vollständiger Auftrag für den Agenten dort>. Erlaubte <topic>: ${ZIELE.join(", ")}. ` +
       "Der Auftrag muss für sich allein verständlich sein (der Agent dort kennt dieses Gespräch nicht) " +
       "und in der Sprache des Ziel-Topics geschrieben sein. Der Bot gibt ihn ohne Knopf weiter; das Ergebnis kommt automatisch als " +

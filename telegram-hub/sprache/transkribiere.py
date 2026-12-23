@@ -17,7 +17,7 @@ _wahl = os.environ.get("WHISPER_MODELL") or ("turbo" if os.path.isdir(os.path.jo
 MODELL = os.path.join(HIER, "modell", _wahl)
 SPRACHEN = ("de", "ru")  # der Besitzer spricht nur diese beiden – verhindert falsch geratene Sprachen
 HINWEIS = {
-    "de": "Themen: Telegram, Claude, Server, Jobs, Lernen, Notizen.",
+    "de": "Themen: Telegram, Claude, Server, Angebote, Lernen, Notizen.",
     "ru": "Темы: Telegram, Claude, сервер, учёба, заметки.",
 }
 

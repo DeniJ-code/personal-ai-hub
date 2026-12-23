@@ -43,7 +43,7 @@ function geschuetzt(pfad, { gedaechtnis = false } = {}) {
     regeln.includes(name) || innerhalb(pfad, APP);
 }
 
-// Claude-Gedächtnis des Topic-Ordners: ~/.claude/projects/-srv-jobs/memory/
+// Claude-Gedächtnis des Topic-Ordners: ~/.claude/projects/-srv-deals/memory/
 function memoryOrdner(ordner) {
   return join(HOME, ".claude/projects", ordner.replace(/[^A-Za-z0-9]/g, "-"), "memory");
 }
@@ -326,8 +326,9 @@ function beruehrtGeheimes(roh, ordner) {
   return false;
 }
 
-// Topics, die ohne Knopf beliebige Adressen abrufen dürfen (claude-lauf: WebFetch in --allowedTools)
-export const NETZ_FREI = new Set(["news"]);
+// Topics, die ohne Knopf beliebige Adressen abrufen dürfen ("werkzeuge": ["WebFetch"] in config/topics.json).
+// Jedes solche Topic hier eintragen – sonst fehlt der Leseschutz unten.
+export const NETZ_FREI = new Set();
 
 // Ergebnis: Text für das Protokoll, wenn automatisch erlaubt – sonst null (dann Knopf).
 export function automatischErlaubt(t, toolName, input = {}) {
@@ -352,7 +353,7 @@ export function automatischErlaubt(t, toolName, input = {}) {
     const p = input.file_path || input.path || ordner;
     const echt = echterPfad(p, ordner);
     if (!echt || geheim(echt)) return null;
-    // Topics mit freiem Internet (WebFetch ohne Knopf, z. B. News) lesen ohne Knopf nur im eigenen Ordner –
+    // Topics mit freiem Internet (WebFetch ohne Knopf) lesen ohne Knopf nur im eigenen Ordner –
     // sonst könnte ein eingeschleuster Text private Dateien lesen und per Adresse hinausschicken
     if (NETZ_FREI.has(t.schluessel) && !innerhalb(echt, ordner)) return null;
     // Grep durchsucht ganze Bäume, auch versteckte Dateien (.env). Inhalte zeigen (output_mode "content") nur ohne

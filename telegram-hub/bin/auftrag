@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auftrag an ein Topic der Telegram-Zentrale geben. Der Bot holt ihn innerhalb von 30 s ab,
 # schreibt „📨 Auftrag von außen“ ins Topic und lässt den Agenten dort arbeiten.
-#   bin/auftrag jobs "Suche neue Junior-Stellen in Wien"
+#   bin/auftrag deals "Such ein günstiges USB-C-Netzteil"
 #   bin/auftrag neustart          → Bot startet neu, sobald kein Claude-Lauf aktiv ist (ohne sudo)
 #   bin/auftrag --lesen /srv/… <topic> "…"  → Topic darf diesen Ordner für den Auftrag zusätzlich lesen (mehrfach möglich)
 #   bin/auftrag --warten <topic> "…"   → wartet auf das Ergebnis des Topics und gibt es aus (max. WARTEN_MIN, Standard 15 min)

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const HOME = realpathSync(mkdtempSync(join(tmpdir(), "home-")));
 process.env.HOME_FUER_TEST = HOME;
 mkdirSync(join(HOME, ".ssh")); writeFileSync(join(HOME, ".ssh/id_ed25519"), "x");
-const { automatischErlaubt, enthaeltGeheimes } = await import("../src/auto-freigabe.mjs");
+const { NETZ_FREI, automatischErlaubt, enthaeltGeheimes } = await import("../src/auto-freigabe.mjs");
 const { knopfText, alsPrompt, alsFremd, fremdeHerkunft, geheimSperren, zeige } = await import("../src/schutz.mjs");
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -121,11 +121,12 @@ test("Sandbox: Programme, die anderen Code ausführen, brauchen den Knopf", () =
   frei(MIT, "ordner", "Bash", bash("ls -la && wc -l notes.md"));
 });
 
-test("News (freies Internet): Lesen ohne Knopf nur im eigenen Ordner", () => {
-  knopf(OHNE, "ordner", "Read", { file_path: "/etc/hostname" }, "news");
-  knopf(OHNE, "ordner", "Grep", { pattern: "x", path: "/srv" }, "news");
-  frei(OHNE, "ordner", "Read", { file_path: join(OHNE, "notes.md") }, "news");
-  frei(OHNE, "ordner", "Read", { file_path: "/etc/hostname" }, "jobs");
+test("Topic mit freiem Internet: Lesen ohne Knopf nur im eigenen Ordner", (t) => {
+  NETZ_FREI.add("netz"); t.after(() => NETZ_FREI.delete("netz"));
+  knopf(OHNE, "ordner", "Read", { file_path: "/etc/hostname" }, "netz");
+  knopf(OHNE, "ordner", "Grep", { pattern: "x", path: "/srv" }, "netz");
+  frei(OHNE, "ordner", "Read", { file_path: join(OHNE, "notes.md") }, "netz");
+  frei(OHNE, "ordner", "Read", { file_path: "/etc/hostname" }, "deals");
 });
 
 test("enthaeltGeheimes", () => {

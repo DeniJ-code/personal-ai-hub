@@ -1,12 +1,12 @@
 [
   {
-    "id": "news-woche",
-    "topic": "news",
+    "id": "lern-woche",
+    "topic": "lernen",
     "tage": [
-      "sa"
+      "so"
     ],
-    "zeit": "10:00",
-    "prompt": "[Scheduled start, nobody has written yet] Saturday – write this week's news digest (max. 10 items: AI & tech, markets, world) and reply with it."
+    "zeit": "18:00",
+    "prompt": "[Scheduled start, nobody has written yet] Sunday – weekly review: read this week's notes in this folder, say briefly what is done and what is open, and ask one question about next week."
   },
   {
     "id": "dirigent-runde",

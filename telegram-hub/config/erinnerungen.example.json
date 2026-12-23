@@ -1,10 +1,10 @@
 [
   {
-    "id": "bewerben-mi",
-    "topic": "jobs",
-    "tage": ["mi"],
-    "zeit": "18:30",
-    "text": "💼 Neue Stellen anschauen und bewerben (30 min)."
+    "id": "angebote-fr",
+    "topic": "deals",
+    "tage": ["fr"],
+    "zeit": "19:30",
+    "text": "🏷️ Neue Angebote anschauen (10 min)."
   },
   {
     "id": "pruefung",

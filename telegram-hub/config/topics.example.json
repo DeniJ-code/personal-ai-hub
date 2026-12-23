@@ -19,34 +19,17 @@
     "modus": "nurlesen",
     "thread_id": 0
   },
-  "jobs": {
-    "name": "💼 Jobs",
-    "ordner": "/srv/jobs",
+  "deals": {
+    "name": "🏷️ Deals",
+    "ordner": "/srv/deals",
     "sprache": "de",
     "modus": "chat",
     "freigabe": "ordner",
-    "zustaendig": "Stellen/Bewerbungen/Anschreiben",
+    "zustaendig": "Angebote/Preise",
     "menu": [
       [
-        "🏆 Top 5 der Woche",
-        "Zeig mir kurz die Top 5 aus dem aktuellen Wochenbericht, mit Link."
-      ]
-    ]
-  },
-  "news": {
-    "name": "📰 News",
-    "ordner": "/srv/news",
-    "sprache": "en",
-    "modus": "chat",
-    "freigabe": "ordner",
-    "zustaendig": "Nachrichten/News",
-    "werkzeuge": [
-      "WebFetch"
-    ],
-    "menu": [
-      [
-        "📰 Latest digest",
-        "Show the latest digest from digests.md, short."
+        "🏷️ Beste Angebote",
+        "Zeig mir kurz die besten Angebote aus dem letzten Lauf, mit Link."
       ]
     ]
   },

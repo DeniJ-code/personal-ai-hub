@@ -12,13 +12,11 @@ with approval buttons for anything risky, voice messages, reminders and schedule
 
 ## Why I built it
 
-I run several small AI projects on a VPS (job search, news digest, notes, learning).
+I run several small AI projects on a VPS (deal finder, notes, learning).
 Opening a terminal for each of them was too slow – especially on my phone. So I turned a Telegram group into
 the user interface: every topic is one project, and I can talk to each agent like in a chat.
 
 ## In action
-
-![Zentrale hands a question over to the Jobs agent](docs/routing.png)
 
 <p>
   <img src="docs/approval.png" alt="Approval buttons before a file is deleted" width="49%">
@@ -37,7 +35,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 | **Security checks** | The approval button always shows the full command or file content (very long text: start + end with a warning). Indirect execution (shells, interpreters, `-exec`, `git -c`, sed `e`), writing flags of "read-only" tools (`sort -o`, `xxd -r`, …), globs and recursive searches that reach `.env`/keys, and `cd` into protected folders all need ✅. `.env`, keys and credentials are always blocked for Read (`--disallowedTools`). Forwarded messages, voice notes and file captions are marked as foreign text, not instructions. Tests: `test/sicherheit.test.mjs`. |
 | **Voice messages** | Voice notes are transcribed locally with `faster-whisper` (German + Russian, also mixed) and sent to the agent as text. |
 | **Files & photos** | Files sent to a topic land in that topic's inbox and are passed to the agent. |
-| **Reminders & scheduled runs** | Reminders with buttons (`config/erinnerungen.json`) and scheduled agent runs (`config/selbststarts.json`), e.g. a weekly news digest every Saturday. |
+| **Reminders & scheduled runs** | Reminders with buttons (`config/erinnerungen.json`) and scheduled agent runs (`config/selbststarts.json`), e.g. a weekly review every Sunday. |
 | **Daily overview** | Morning summary (tasks from TickTick, reminders, what happened since yesterday; retried in the background if the TickTick connector is still connecting) and an evening report in a read-only 👁️ *Überblick* topic. |
 | **Login watchdog** | The Claude login on the server expires after 30 days. Every day the bot checks `claude auth status` and warns 3 days in advance, so no agent silently stops working. |
 | **Model per topic** | `/modell` shows buttons: Sonnet or Opus, effort *mittel* or *hoch* (`claude --effort`). Default Sonnet · mittel, reset every night. |
@@ -54,10 +52,10 @@ the user interface: every topic is one project, and I can talk to each agent lik
 
 | Step | Where | What happens |
 |---|---|---|
-| **1. You write** | 📱 Telegram topic | You send text, a voice note or a file into a topic, e.g. *💼 Jobs*. |
+| **1. You write** | 📱 Telegram topic | You send text, a voice note or a file into a topic, e.g. *🏷️ Deals*. |
 | **2. The bot receives it** | ⚙️ `bin/bot.mjs` | The bot picks it up via long polling (no open port). Voice notes are turned into text locally with faster-whisper. |
 | **3. The right agent starts** | 🤖 `src/claude-lauf.mjs` | The topic decides the folder. The bot runs `claude -p` there and resumes the topic's session, so the agent remembers the conversation. |
-| **4. Zentrale conducts** | 🧭 conductor agent | The *Zentrale* answers read-only questions across all topics itself. Work that changes something goes to the right topic with `WEITERGABE: jobs \| …`; the bot passes it on and brings the result back to the Zentrale, which sums it up. |
+| **4. Zentrale conducts** | 🧭 conductor agent | The *Zentrale* answers read-only questions across all topics itself. Work that changes something goes to the right topic with `WEITERGABE: deals \| …`; the bot passes it on and brings the result back to the Zentrale, which sums it up. |
 | **5. You approve risky steps** | 🔐 `src/freigabe-mcp.mjs` | Before deleting, pushing or installing, the agent asks the MCP approval server. You get **Allow / Deny** buttons in Telegram. Safe steps (reading, editing inside its own folder) run automatically. |
 | **6. The answer comes back** | 📱 same topic | Short and phone-friendly. A one-line log entry goes to the read-only *Overview* topic. |
 
@@ -65,7 +63,7 @@ the user interface: every topic is one project, and I can talk to each agent lik
 
 | Part | File | Job |
 |---|---|---|
-| ⏰ Scheduler | `src/erinnerungen.mjs`, `src/selbststart.mjs` | Reminders with buttons, scheduled agent runs (e.g. weekly news digest) |
+| ⏰ Scheduler | `src/erinnerungen.mjs`, `src/selbststart.mjs` | Reminders with buttons, scheduled agent runs (e.g. a weekly review) |
 | 📋 Daily overview | `src/uebersicht.mjs` | Morning summary and evening report |
 | 🔑 Login watchdog | `src/anmeldung.mjs` | Warns 3 days before the Claude login expires |
 | 📣 Notifications | `bin/tg-melden` | Cron jobs post their results into the right topic |
@@ -109,7 +107,7 @@ deploy/     systemd unit, sudoers rule for restarting
 Jedes Topic ist ein eigener Claude-Code-Agent mit eigenem Ordner – mit Freigabe-Knöpfen für alles Riskante,
 Sprachnachrichten, Erinnerungen und Zeitplänen.
 
-**Warum?** Ich betreibe mehrere kleine KI-Projekte auf einem VPS (Jobsuche, News, Notizen, Lernen).
+**Warum?** Ich betreibe mehrere kleine KI-Projekte auf einem VPS (Angebotssuche, Notizen, Lernen).
 Für jedes ein Terminal zu öffnen war zu umständlich, vor allem am Handy. Darum ist die Oberfläche jetzt Telegram.
 
 **Was es kann:**

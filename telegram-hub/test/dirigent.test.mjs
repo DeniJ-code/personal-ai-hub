@@ -13,33 +13,33 @@ function speicher() {
 
 test("Gruppe ist erst fertig, wenn alle Ziele geantwortet haben", () => {
   const sp = speicher();
-  const id = neueGruppe(sp, { runde: 1, ziele: ["jobs", "news"] });
-  assert.equal(ergebnis(sp, id, "jobs", "3 Stellen gefunden"), null);
-  const g = ergebnis(sp, id, "news", "Digest fertig");
+  const id = neueGruppe(sp, { runde: 1, ziele: ["deals", "notizen"] });
+  assert.equal(ergebnis(sp, id, "deals", "3 Angebote gefunden"), null);
+  const g = ergebnis(sp, id, "notizen", "Notiz angelegt");
   assert.equal(g.runde, 1);
-  assert.deepEqual(g.ergebnisse.map((e) => e.ziel), ["jobs", "news"]);
-  assert.equal(ergebnis(sp, id, "jobs", "nochmal"), null, "Gruppe ist danach weg");
+  assert.deepEqual(g.ergebnisse.map((e) => e.ziel), ["deals", "notizen"]);
+  assert.equal(ergebnis(sp, id, "deals", "nochmal"), null, "Gruppe ist danach weg");
 });
 
 test("zwei Weitergaben an dasselbe Topic brauchen zwei Ergebnisse", () => {
   const sp = speicher();
-  const id = neueGruppe(sp, { runde: 1, ziele: ["jobs", "jobs"] });
-  assert.equal(ergebnis(sp, id, "jobs", "eins"), null);
-  assert.ok(ergebnis(sp, id, "jobs", "zwei"));
+  const id = neueGruppe(sp, { runde: 1, ziele: ["deals", "deals"] });
+  assert.equal(ergebnis(sp, id, "deals", "eins"), null);
+  assert.ok(ergebnis(sp, id, "deals", "zwei"));
 });
 
 test("unbekannte Gruppe oder fremdes Ziel → null", () => {
   const sp = speicher();
-  assert.equal(ergebnis(sp, "gibtsnicht", "jobs", "x"), null);
-  const id = neueGruppe(sp, { runde: 1, ziele: ["jobs"] });
-  assert.equal(ergebnis(sp, id, "news", "x"), null);
+  assert.equal(ergebnis(sp, "gibtsnicht", "deals", "x"), null);
+  const id = neueGruppe(sp, { runde: 1, ziele: ["deals"] });
+  assert.equal(ergebnis(sp, id, "notizen", "x"), null);
 });
 
 test("faellige: nach 20 min Rücklauf mit Teilergebnis", () => {
   const sp = speicher();
   const jetzt = 1_000_000;
-  const id = neueGruppe(sp, { runde: 2, ziele: ["jobs", "angebote"], jetzt });
-  ergebnis(sp, id, "jobs", "fertig");
+  const id = neueGruppe(sp, { runde: 2, ziele: ["deals", "angebote"], jetzt });
+  ergebnis(sp, id, "deals", "fertig");
   assert.deepEqual(faellige(sp, jetzt + SAMMEL_MS - 1), []);
   const [g] = faellige(sp, jetzt + SAMMEL_MS + 1);
   assert.equal(g.runde, 2);
@@ -49,7 +49,7 @@ test("faellige: nach 20 min Rücklauf mit Teilergebnis", () => {
 });
 
 test("ruecklaufText kürzt lange Ergebnisse und nennt die Runde", () => {
-  const g = { runde: 1, offen: [], ergebnisse: [{ ziel: "jobs", text: "x".repeat(5000) }] };
+  const g = { runde: 1, offen: [], ergebnisse: [{ ziel: "deals", text: "x".repeat(5000) }] };
   const t = ruecklaufText(g);
   assert.ok(t.length < 4500);
   assert.match(t, /Runde 1\/3/);
@@ -58,7 +58,7 @@ test("ruecklaufText kürzt lange Ergebnisse und nennt die Runde", () => {
 });
 
 test("ruecklaufText in der letzten Runde verbietet weitere Weitergaben", () => {
-  const t = ruecklaufText({ runde: 3, offen: [], ergebnisse: [{ ziel: "news", text: "ok" }] });
+  const t = ruecklaufText({ runde: 3, offen: [], ergebnisse: [{ ziel: "notizen", text: "ok" }] });
   assert.match(t, /keine weitere WEITERGABE/);
 });
 
@@ -76,19 +76,19 @@ test("notiere schreibt Tagesdatei und löscht alte (> 14 Tage)", () => {
   mkdirSync(join(dir, "tagebuch"));
   writeFileSync(join(dir, "tagebuch", "2026-11-01.jsonl"), "{}\n");
   const jetzt = new Date("2026-12-14T19:00:00Z");
-  notiere(dir, { topic: "jobs", frage: "f".repeat(1000), antwort: "a" }, jetzt);
+  notiere(dir, { topic: "deals", frage: "f".repeat(1000), antwort: "a" }, jetzt);
   const zeile = JSON.parse(readFileSync(join(dir, "tagebuch", "2026-12-14.jsonl"), "utf8").trim());
-  assert.equal(zeile.topic, "jobs");
+  assert.equal(zeile.topic, "deals");
   assert.ok(zeile.frage.length <= 400);
   assert.equal(existsSync(join(dir, "tagebuch", "2026-11-01.jsonl")), false);
 });
 
 test("stille Gruppe (Abendrunde): Rücklauf erlaubt STILL", () => {
   const sp = speicher();
-  const id = neueGruppe(sp, { runde: 1, ziele: ["jobs"], stumm: true });
-  const g = ergebnis(sp, id, "jobs", "Gedächtnis aktualisiert");
+  const id = neueGruppe(sp, { runde: 1, ziele: ["deals"], stumm: true });
+  const g = ergebnis(sp, id, "deals", "Gedächtnis aktualisiert");
   assert.equal(g.stumm, true);
   assert.match(ruecklaufText(g), /nur mit dem Wort STILL/);
-  const laut = ergebnis(sp, neueGruppe(sp, { runde: 1, ziele: ["jobs"] }), "jobs", "x");
+  const laut = ergebnis(sp, neueGruppe(sp, { runde: 1, ziele: ["deals"] }), "deals", "x");
   assert.doesNotMatch(ruecklaufText(laut), /STILL/);
 });

@@ -11,12 +11,12 @@ process.env.HOME_FUER_TEST = HOME;
 const { automatischErlaubt } = await import("../src/auto-freigabe.mjs");
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-// Topic-Ordner mit erzwungener Sandbox (wie Jobs)
+// Topic-Ordner mit erzwungener Sandbox (wie Deals)
 const ORDNER = realpathSync(mkdtempSync(join(tmpdir(), "topic-")));
 mkdirSync(join(ORDNER, ".claude"));
 writeFileSync(join(ORDNER, ".claude/settings.json"), JSON.stringify({ sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false } }));
 writeFileSync(join(ORDNER, "CLAUDE.md"), "# x");
-const t = { schluessel: "jobs", freigabe: "ordner", ordner: ORDNER };
+const t = { schluessel: "deals", freigabe: "ordner", ordner: ORDNER };
 const slug = ORDNER.replace(/[^A-Za-z0-9]/g, "-");
 
 const ok = (tool, input) => assert.ok(automatischErlaubt(t, tool, input), `${tool} ${JSON.stringify(input)} sollte erlaubt sein`);
