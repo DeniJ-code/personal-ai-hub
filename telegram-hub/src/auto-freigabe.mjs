@@ -16,6 +16,7 @@ import { existsSync, readFileSync, realpathSync, readdirSync, statSync } from "n
 //     reine Lese-Befehle auch im Bot-Ordner ohne Knopf (außer Geheimnisse, auftraege/).
 import { resolve, dirname, basename, join, sep } from "node:path";
 import { homedir } from "node:os";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 // Bot-Ordner (wie in telegram.mjs, aber ohne Telegram-Import – testbar)
@@ -297,6 +298,38 @@ function ketteOk(befehle, ordner, darfSchreiben) {
   return true;
 }
 
+// Freigegebene eigene Skripte eines Topics ohne Knopf (config/topics.json "skripte").
+// Sicher, weil der Agent sie nicht umgehen kann: Der Inhalt muss genau zur eingetragenen Prüfsumme passen (die steht im
+// Bot-Ordner, den kein Topic ohne Knopf ändert), nur die genannten Unterbefehle, und neben dem Skript darf nichts liegen,
+// was Python statt der Standardmodule laden würde. Nach einer gewollten Änderung: bin/skript-freigeben.mjs
+export function skriptPruefsumme(pfad) { return createHash("sha256").update(readFileSync(pfad)).digest("hex"); }
+function freigegebenesSkript(w, basis, ordner, skripte) {
+  let k = 0;
+  const umgebung = [];
+  while (/^[A-Z_][A-Z0-9_]*=/.test(w[k] || "")) umgebung.push(w[k++]);
+  if (w[k] !== "python3" || !w[k + 1] || w[k + 1].startsWith("-")) return false;
+  const datei = echterPfad(w[k + 1], basis);
+  const s = skripte.find((x) => join(ordner, x.pfad) === datei);
+  if (!s || !(s.befehle || []).includes(w[k + 2])) return false;
+  if (!umgebung.every((u) => { const [name, wert] = u.split("="); return (s.umgebung || []).includes(name) && /^\d{4}-\d{2}-\d{2}$/.test(wert); })) return false;
+  try {
+    if (skriptPruefsumme(datei) !== s.sha256) return false;
+    return readdirSync(dirname(datei), { withFileTypes: true }).every((e) =>
+      e.name === basename(datei) || (e.isFile() && !/\.(py[a-z]*|so|zip|pth)$/i.test(e.name)));
+  } catch { return false; }
+}
+// Kette aus freigegebenen Skripten, Lese-Befehlen und git add/commit – mindestens ein Skript, sonst gelten die anderen Regeln.
+function skriptKetteOk(befehle, ordner, skripte) {
+  if (!skripte?.length) return false;
+  let gefunden = false;
+  for (const w of befehle) {
+    if (w[0] === "cd") { if (w.length === 2 && echterPfad(w[1], ordner) === ordner) continue; return false; } // nur in den Topic-Ordner
+    if (freigegebenesSkript(w, ordner, ordner, skripte)) { gefunden = true; continue; }
+    if (ORDNER_SCHREIBEN.has(w[0]) || !befehlOk(w, ordner, true)) return false;
+  }
+  return gefunden;
+}
+
 const GEHEIM_TEXT = /\.env\b|\.ssh|\.config\/|\.gnupg|credentials|\.session\b|\.key\b|auftraege|konto\/|\/\.claude\/(?!projects\/)/;
 function istLesebefehl([cmd, ...args]) {
   if (NUR_LESEN.has(cmd) || cmd === "find" || cmd === "sed" || cmd === "cd" || cmd === "rg") return true;
@@ -374,6 +407,9 @@ export function automatischErlaubt(t, toolName, input = {}) {
       return `Bash (lesen) ${roh.replace(/\s+/g, " ").slice(0, 80)}`;
     }
     if (art === "ordner" && sandboxErzwungen(ordner)) {
+      if (nurLesen && !GEHEIM_TEXT.test(roh) && skriptKetteOk(nurLesen, ordner, t.skripte)) {
+        return `Bash (Skript) ${roh.replace(/\s+/g, " ").slice(0, 80)}`;
+      }
       if (!sandboxBefehlOk(roh) || beruehrtGeheimes(roh, ordner)) return null;
       return `Bash (Sandbox) ${roh.replace(/\s+/g, " ").slice(0, 80)}`;
     }
