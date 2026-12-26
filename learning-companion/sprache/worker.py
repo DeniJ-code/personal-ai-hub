@@ -61,6 +61,15 @@ def mit_sprachwahl(sprache, lauf):
     return lauf(wahl)[0], wahl
 
 
+def ffmpeg_befehl(datei):
+    """ffmpeg-Aufruf zum Dekodieren (16 kHz, mono, Rohdaten auf stdout).
+    Der Inhalt der Datei kommt vom Browser. Nur das Protokoll "file" ist erlaubt: eine präparierte Datei
+    (Playlist, SDP, DASH-Manifest) darf ffmpeg keine Netzadressen und keine data:/crypto:-Quellen öffnen lassen.
+    Die Option steht vor -i und gilt damit nur für die Eingabe; die Ausgabe auf stdout braucht sie nicht."""
+    return ["ffmpeg", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file",
+            "-i", "file:" + datei, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"]
+
+
 def baue_modell_erkenner(modell_pfad):
     import numpy
     from faster_whisper import WhisperModel
@@ -70,10 +79,7 @@ def baue_modell_erkenner(modell_pfad):
 
     def erkenne(datei, sprache):
         # Audio selbst mit ffmpeg dekodieren (16 kHz, mono)
-        roh = subprocess.run(
-            ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", "file:" + datei, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
-            capture_output=True, check=True,
-        ).stdout
+        roh = subprocess.run(ffmpeg_befehl(datei), capture_output=True, check=True).stdout
         audio = numpy.frombuffer(roh, dtype=numpy.float32)
         if audio.size < 1600:  # unter 0,1 s
             return "", sprache or "de"
@@ -128,6 +134,11 @@ def selbsttest():
     assert mit_sprachwahl(None, fake(Info("en", [("de", 0.1), ("ru", 0.3)]))) == ("t-ru", "ru") and aufrufe == [None, "ru"]
     aufrufe.clear()
     assert mit_sprachwahl(None, fake(Info("en"))) == ("t-de", "de") and aufrufe == [None, "de"]
+    # ffmpeg: nur lokale Dateien, die Whitelist steht vor der Eingabe, der Pfad kann nie als Option gelesen werden
+    b = ffmpeg_befehl("-x.webm")
+    assert b[b.index("-protocol_whitelist") + 1] == "file", b
+    assert b.index("-protocol_whitelist") < b.index("-i"), b
+    assert b[b.index("-i") + 1] == "file:-x.webm", b
     print("selbsttest ok")
 
 

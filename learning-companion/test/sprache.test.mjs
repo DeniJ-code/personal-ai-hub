@@ -131,6 +131,37 @@ test('worker.py: py_compile und --selbsttest', () => {
   assert.match(t.stdout, /selbsttest ok/);
 });
 
+// Echter ffmpeg-Lauf mit dem Befehl aus worker.py: eine normale Aufnahme wird dekodiert, eine präparierte
+// Datei (SDP-Inhalt mit Audio-Endung) darf keine Netzadresse öffnen. Ohne python3 oder ffmpeg: übersprungen.
+test('worker.py: ffmpeg liest nur lokale Dateien (protocol_whitelist file)', (t) => {
+  const python = process.env.LERN_TEST_PYTHON ?? 'python3';
+  const dir = mkdtempSync(join(tmpdir(), 'lern-ffmpeg-'));
+  const befehl = (datei) => {
+    const code = 'import importlib.util, json, sys\n'
+      + 's = importlib.util.spec_from_file_location("worker", sys.argv[1]); m = importlib.util.module_from_spec(s)\n'
+      + 's.loader.exec_module(m); print(json.dumps(m.ffmpeg_befehl(sys.argv[2])))';
+    const r = spawnSync(python, ['-I', '-c', code, WORKER_SKRIPT, datei], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+    return r.error ? null : (assert.equal(r.status, 0, r.stderr), JSON.parse(r.stdout));
+  };
+  const echt = join(dir, 'echt.wav');
+  const erzeugt = spawnSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.5', echt], { encoding: 'utf8' });
+  const b = befehl(echt);
+  if (!b || erzeugt.error) return t.skip('python3 oder ffmpeg nicht vorhanden');
+  assert.equal(erzeugt.status, 0, erzeugt.stderr);
+
+  const gut = spawnSync(b[0], b.slice(1), { encoding: 'buffer' });
+  assert.equal(gut.status, 0, String(gut.stderr));
+  assert.equal(gut.stdout.length, 0.5 * 16000 * 4); // 0,5 s, 16 kHz, mono, 32-Bit-Float
+
+  const boese = join(dir, 'aufnahme.webm');
+  writeFileSync(boese, 'v=0\no=- 0 0 IN IP4 127.0.0.1\ns=x\nc=IN IP4 127.0.0.1\nt=0 0\nm=audio 5004 RTP/AVP 0\n');
+  const bb = befehl(boese);
+  const schlecht = spawnSync(bb[0], bb.slice(1), { encoding: 'utf8', timeout: 20_000 });
+  assert.notEqual(schlecht.status, 0);
+  assert.match(schlecht.stderr, /Protocol 'rtp' not on whitelist 'file'!/);
+  assert.equal(schlecht.stdout, '');
+});
+
 // ---------- HTTP ----------
 async function mitServer(erkenne, fn) {
   const daten = mkdtempSync(join(tmpdir(), 'lern-'));
