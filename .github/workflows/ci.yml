@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The READMEs ask for Node.js 22+; both lines are tested.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      # Each suite runs even if an earlier one failed. Only the exit code counts:
+      # node --test can print "fail 0" while a test was cancelled.
+      - name: gym-tracker
+        working-directory: gym-tracker
+        run: npm test
+
+      - name: learning-companion
+        if: ${{ !cancelled() }}
+        working-directory: learning-companion
+        run: |
+          npm ci
+          npm test
+
+      - name: telegram-hub
+        if: ${{ !cancelled() }}
+        working-directory: telegram-hub
+        run: npm test
