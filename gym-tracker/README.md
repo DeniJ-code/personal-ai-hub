@@ -25,10 +25,13 @@ works with bad reception in the gym, private behind Tailscale. UI is German, cod
   history = union by id with tombstones for deleted workouts, running session = newer wins, a finished session is never brought back.
   So phone and PC can both be used, even offline, without losing a workout.
 - **Server**: Node.js `http` only, no dependencies, no build step. State is one JSON file, written atomically (temp file + rename, `.bak` copy).
+  A state file that cannot be read (broken JSON or not a valid state) is never replaced silently: it is moved to
+  `state.defekt-<timestamp>.json` next to it, together with a copy of the last `.bak`, one line is logged, and the app starts
+  with the empty plan. Later writes never touch these copies.
 - **Security**: binds to `127.0.0.1`, published only inside the tailnet with `tailscale serve`; the `Tailscale-User-Login`
   header must match the configured login; strict CSP (only the YouTube embed is allowed as a frame).
 - **PWA**: manifest, icons, network-first service worker (the app shell stays available offline, the API is never cached).
-- **Tests**: `npm test` (merge rules, tombstones, server, access check).
+- **Tests**: `npm test` (merge rules, tombstones, storage, server, access check).
 
 ```
 public/        UI (app.js, style.css), shared.js (merge rules), seed.js (demo plan + video links), sw.js

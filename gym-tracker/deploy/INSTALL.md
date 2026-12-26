@@ -11,3 +11,4 @@
 7. Phone/PC: "Add to home screen" / "Install app" (PWA).
 
 Data lives in `daten/state.json` (+ `.bak`). Backup = copy the `daten/` folder.
+If the file is damaged at start, the app keeps it as `daten/state.defekt-<timestamp>.json` (plus the last `.bak`), logs one line and starts with the empty plan.
