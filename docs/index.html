@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deni · the tools I use every day</title>
+<meta name="description" content="Six tools I built for myself, each with one hard decision or one repair and the file that proves it. AI agents write most of the code under my rules.">
+<meta name="theme-color" content="#3a4f55">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="img/peg.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="who" href="./">Deni · personal-ai-hub</a>
+  <nav aria-label="Page">
+    <a href="#agents">How I work with agents</a>
+    <a href="https://github.com/DeniJ-code/personal-ai-hub">Source</a>
+  </nav>
+</header>
+
+<div class="wall">
+
+<section class="statement" aria-labelledby="claim">
+  <h1 id="claim">The tools I use every day, with the repairs on show.</h1>
+  <p><strong>I build what I need and then live with it.</strong> AI agents write most of the code under my rules. I decide what gets built, check the result in daily use and approve anything risky.</p>
+  <p>Every tag names one hard decision or one repair, and the file that proves it. I am looking for a first role in backend and AI engineering.</p>
+</section>
+
+<main class="board" id="tools">
+
+  <article class="slot">
+    <div class="hang">
+      <svg class="peg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#1f2b2e"/><circle cx="11" cy="11" r="4.5" fill="#8fa3a6"/></svg>
+      <img class="tool" src="img/learning-companion.webp" width="600" height="1298" alt="learning-companion on a phone: the learning path with the next lesson, the pace against the plan and two chapters. The interface is in Russian.">
+    </div>
+    <div class="tag">
+      <svg class="nail" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+      <h2>learning-companion</h2>
+      <p class="what">My study app: a learning path with a pace indicator, a tutor that reads only my own notes, and Linux exercises in a browser terminal.</p>
+      <p class="mark"><b>Hard decision.</b> The tutor is the Claude Code command line, started as a locked-down child process: read-only tools, no server instructions, no API key. The cost: it depends on a login that expires.</p>
+      <a class="proof" href="https://github.com/DeniJ-code/personal-ai-hub/blob/main/learning-companion/src/assistent/lauf.mjs">learning-companion/<wbr>src/<wbr>assistent/<wbr>lauf.mjs</a>
+      <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub#learning-companion">Read the story <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
+
+  <article class="slot">
+    <div class="hang">
+      <svg class="peg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#1f2b2e"/><circle cx="11" cy="11" r="4.5" fill="#8fa3a6"/></svg>
+      <img class="tool" src="img/gym-tracker.webp" width="600" height="1294" alt="gym-tracker on a phone: four sets of an exercise, two of them done, with a running rest timer. The interface is in German.">
+    </div>
+    <div class="tag">
+      <svg class="nail" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+      <h2>gym-tracker</h2>
+      <p class="what">My workout log. It replaced a bloated fitness app, works with bad reception in the gym and keeps phone and PC in step.</p>
+      <p class="mark"><b>Hard decision.</b> Both devices keep the full state, and one merge module runs on phone and server, so a workout logged offline is never overwritten. The cost: plan edits merge per training day and trust the device clocks.</p>
+      <a class="proof" href="https://github.com/DeniJ-code/personal-ai-hub/blob/main/gym-tracker/public/shared.js">gym-tracker/<wbr>public/<wbr>shared.js</a>
+      <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub#gym-tracker">Read the story <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
+
+  <article class="slot wide">
+    <div class="hang">
+      <svg class="peg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#1f2b2e"/><circle cx="11" cy="11" r="4.5" fill="#8fa3a6"/></svg>
+      <img class="tool" src="img/telegram-hub.webp" width="905" height="716" alt="telegram-hub: I ask an agent to delete a test file, and it answers with an approval request that shows the exact command and two buttons, yes and no. The chat is in German.">
+    </div>
+    <div class="tag">
+      <svg class="nail" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+      <h2>telegram-hub</h2>
+      <p class="what">One Telegram group as the control room for my agents on a Linux server. Safe steps run alone, risky steps wait for my tap.</p>
+      <p class="mark"><b>Repair.</b> Auto-approval trusted command names that look read-only, but <code>sort -o</code> writes a file and <code>find -exec</code> runs anything. Now options are checked, wildcards are expanded, and every gap found became a test.</p>
+      <a class="proof" href="https://github.com/DeniJ-code/personal-ai-hub/blob/main/telegram-hub/test/sicherheit.test.mjs">telegram-hub/<wbr>test/<wbr>sicherheit.test.mjs</a>
+      <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub#telegram-hub">Read the story <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
+
+  <article class="slot">
+    <div class="hang">
+      <svg class="peg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#1f2b2e"/><circle cx="11" cy="11" r="4.5" fill="#8fa3a6"/></svg>
+      <img class="tool" src="img/moneyflowr.webp" width="600" height="1298" alt="Moneyflowr on a phone: spending this month against the budget, a bar for each of the last seven days and a warning that one category is over its budget. All figures are invented.">
+    </div>
+    <div class="tag">
+      <svg class="nail" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+      <h2>Moneyflowr</h2>
+      <p class="what">My finance tracker for browser and phone. Closed source: the screen shows a local copy with invented data.</p>
+      <p class="mark"><b>Repair.</b> The last instalment of a debt was refused. The limit was computed in floats, where 100.30 minus 50.20 is not 50.10. Amounts are now decimal from the form to the database, and a test pays exactly that instalment.</p>
+      <span class="proof">go-backend/<wbr>internal/<wbr>debts/<wbr>store_test.go, private</span>
+      <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub/tree/main/moneyflowr">Read the case study <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
+
+  <article class="slot">
+    <div class="hang">
+      <svg class="peg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#1f2b2e"/><circle cx="11" cy="11" r="4.5" fill="#8fa3a6"/></svg>
+      <img class="tool" src="img/wardrobe-assistant.webp" width="600" height="1298" alt="Wardrobe-Assistant on a phone: a camel coat hangs on a clothes rail between two other pieces, with search and filters above. The photos are generated images.">
+    </div>
+    <div class="tag">
+      <svg class="nail" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+      <h2>Wardrobe-Assistant</h2>
+      <p class="what">My wardrobe on a clothes rail, with laundry, weather and outfits. Closed source: the screen shows a local copy, and the photos are generated images.</p>
+      <p class="mark"><b>Repair.</b> Forty logins sent at once all got past the rate limiter, because it counted only after the slow password check. It now counts first, and a test repeats the attack.</p>
+      <span class="proof">src/<wbr>test/<wbr>java/<wbr>wardrobe/<wbr>AngriffTest.java, private</span>
+      <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub/tree/main/wardrobe-assistant">Read the case study <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
+
+  <article class="slot">
+    <div class="hang">
+      <svg class="peg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#1f2b2e"/><circle cx="11" cy="11" r="4.5" fill="#8fa3a6"/></svg>
+      <img class="tool" src="img/tajwid-site.webp" width="390" height="844" alt="The tajwid site on a phone: a welcome step over the first lesson and a path of Arabic letters. The interface is in Russian.">
+    </div>
+    <div class="tag">
+      <svg class="nail" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+      <h2>A tajwid learning site</h2>
+      <p class="what">An invite-only site that teaches the rules of reciting the Quran. Closed source and not linked here.</p>
+      <p class="mark"><b>Hard decision.</b> Lessons are data, not pages. A build script checks every Quran quotation word for word against a reference text before a lesson can ship. The cost: no lesson goes out without a build.</p>
+      <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub#a-tajwid-learning-site">Read the short note <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
+
+</main>
+</div>
+
+<section class="method" id="agents" aria-labelledby="method-title">
+  <div class="sheet">
+    <svg class="nail left" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+    <svg class="nail right" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#1f2b2e"/><circle cx="6" cy="6" r="2.2" fill="#8fa3a6"/></svg>
+
+    <h2 id="method-title">How I work with agents</h2>
+    <p class="lead">I decide what to build and why, set the tasks, use the result every day, and answer for the design and for safety. Agents write most of the code under my rules.</p>
+
+    <div class="duties">
+      <div>
+        <h3>I decide</h3>
+        <ul>
+          <li>The shared rules</li>
+          <li>What a product does</li>
+          <li>Anything that costs money</li>
+          <li>Deleting real data</li>
+          <li>Making a repository public</li>
+        </ul>
+      </div>
+      <div>
+        <h3>I check</h3>
+        <ul>
+          <li>What only a real device shows</li>
+          <li>Questions of taste</li>
+          <li>Content I am responsible for</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Agents do</h3>
+        <ul>
+          <li>Write the code</li>
+          <li>Search the shared memory first</li>
+          <li>Record every new trap</li>
+          <li>Review each other's work</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Waits for my yes</h3>
+        <ul>
+          <li>Deleting, pushing, installing</li>
+          <li>Writing outside the agent's folder</li>
+          <li>Network commands and secrets</li>
+          <li>No answer in 15 minutes is a no</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="memory">
+      <div>
+        <h3>The shared memory</h3>
+        <p>My projects live in separate repositories, and each one used to learn alone. Now one private repository holds what all of them should know: 57 lines of rules printed into every session, 274 written lessons in 24 topics, a catalog of 211 finished features and 70 automatic checks.</p>
+        <a class="more" href="https://github.com/DeniJ-code/personal-ai-hub/tree/main/shared-memory">Read the method <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div>
+        <h3>Three lessons from it</h3>
+        <ul class="lessons">
+          <li><b>Auto-approval cannot rest on a list of safe commands.</b> The first word of a command says nothing about its options. Allow only known options and send everything unclear to me.</li>
+          <li><b>A check that found nothing has to prove it can find something.</b> Break the page on purpose, and the check must report it.</li>
+          <li><b>A rule that is easy to forget needs a guard test, not a note.</b> The build does not run notes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <p lang="de"><strong>Kurz auf Deutsch.</strong> Ich baue Werkzeuge, die ich selbst jeden Tag benutze. KI-Agenten schreiben den größten Teil des Codes nach meinen Regeln. Ich entscheide, was gebaut wird, prüfe das Ergebnis im Alltag und gebe alles Riskante selbst frei. Ich suche einen Einstieg in die Backend- und KI-Entwicklung.</p>
+  <p>The code in the <a href="https://github.com/DeniJ-code/personal-ai-hub">repository</a> is under the MIT licence. Screens and case studies of the closed projects are not. This page sets no cookies and loads nothing from other servers.</p>
+</footer>
+
+</body>
+</html>
