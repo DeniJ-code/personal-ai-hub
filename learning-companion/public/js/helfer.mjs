@@ -1,12 +1,13 @@
 // Seite „Помощник“: Verlauf links, Chat in der Mitte, Kontext einklappbar. Nur DOM-Knoten, kein innerHTML mit Daten.
 import { initThema } from './thema.mjs';
+import { zeitzone } from './zeit.mjs';
 import { zeigeStatus } from './kopf.mjs';
 import { rendereMarkdown, versteckeAuswertung } from './markdown.mjs';
 import { rendereMermaidBloecke } from './mermaid-render.mjs';
 import { startAufnahme, aufnahmeMoeglich } from './aufnahme.mjs';
 
 const $ = (id) => document.getElementById(id);
-const datum = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: 'Europe/Vienna' });
+const datum = { format: (d) => new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: zeitzone() }).format(d) };
 
 function el(tag, attrs = {}, ...kinder) {
   const e = document.createElement(tag);

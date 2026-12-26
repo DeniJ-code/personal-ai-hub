@@ -76,7 +76,7 @@ test("notiere schreibt Tagesdatei und löscht alte (> 14 Tage)", () => {
   mkdirSync(join(dir, "tagebuch"));
   writeFileSync(join(dir, "tagebuch", "2026-11-01.jsonl"), "{}\n");
   const jetzt = new Date("2026-12-14T19:00:00Z");
-  notiere(dir, { topic: "deals", frage: "f".repeat(1000), antwort: "a" }, jetzt);
+  notiere(dir, { topic: "deals", frage: "f".repeat(1000), antwort: "a" }, jetzt, "UTC");
   const zeile = JSON.parse(readFileSync(join(dir, "tagebuch", "2026-12-14.jsonl"), "utf8").trim());
   assert.equal(zeile.topic, "deals");
   assert.ok(zeile.frage.length <= 400);

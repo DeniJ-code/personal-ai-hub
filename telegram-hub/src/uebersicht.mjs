@@ -4,7 +4,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { APP, STATE, TOPICS, topic, sende, ueberblick, wien, lade, speichere, istAktiv } from "./zentrale.mjs";
+import { APP, STATE, TOPICS, topic, sende, ueberblick, ortszeit, ZEITZONE, lade, speichere, istAktiv } from "./zentrale.mjs";
 import { offeneEinmalige } from "./erinnerungen.mjs";
 
 const CLAUDE = process.env.CLAUDE_BIN || "claude";
@@ -37,13 +37,13 @@ function erinnerungenHeute(heute) {
     .filter((e) => istAktiv(e.topic))
     .map((e) => `${e.zeit} ${topic(e.topic).name}: ${e.text}`);
   const einmalig = offeneEinmalige()
-    .filter((e) => wien(new Date(e.wann)).tag === heute.tag)
-    .map((e) => `${wien(new Date(e.wann)).hhmm} ${topic(e.topic).name}: ${e.text}`);
+    .filter((e) => ortszeit(new Date(e.wann)).tag === heute.tag)
+    .map((e) => `${ortszeit(new Date(e.wann)).hhmm} ${topic(e.topic).name}: ${e.text}`);
   return [...fest, ...einmalig].sort();
 }
 
 function claudeKurz(prompt) {
-  const env = { ...process.env, TZ: "Europe/Vienna" };
+  const env = { ...process.env, TZ: ZEITZONE };
   for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN"]) delete env[k];
   return new Promise((fertig) => {
     const kind = spawn(CLAUDE, ["-p", prompt, "--output-format", "json", "--model", "sonnet",
@@ -60,15 +60,15 @@ function claudeKurz(prompt) {
 }
 
 export async function morgenuebersicht({ manuell = false } = {}) {
-  const heute = wien();
+  const heute = ortszeit();
   const status = lade("bot-status.json", {});
   const neues = ereignisseSeit(status.uebersichtZeit);
   const erinnerungen = erinnerungenHeute(heute);
 
   const neuesText = neues.length
-    ? neues.map((e) => `${wien(new Date(e.zeit)).hhmm} ${topic(e.quelle).name}: ${e.ereignis}${e.fehler ? " (FEHLER)" : ""}`).join("\n")
+    ? neues.map((e) => `${ortszeit(new Date(e.zeit)).hhmm} ${topic(e.quelle).name}: ${e.ereignis}${e.fehler ? " (FEHLER)" : ""}`).join("\n")
     : "nichts";
-  const prompt = `Erstelle die Tagesübersicht für ${heute.tag} (${heute.wochentag}), Europe/Vienna. Sie erscheint in Telegram.
+  const prompt = `Erstelle die Tagesübersicht für ${heute.tag} (${heute.wochentag}), ${ZEITZONE}. Sie erscheint in Telegram.
 1. Lies in TickTick (nur lesen!) die heute fälligen und überfälligen Aufgaben (alle Projekte). Gewohnheiten NICHT lesen und NICHT erwähnen.
    Die TickTick-Werkzeuge (mcp__claude_ai_TickTick__…) lädst du mit ToolSearch. Meldet ToolSearch „still connecting“, such bis zu 6-mal erneut.
    Bekommst du TickTick trotzdem nicht, gib NUR das Wort ${KEIN_TICKTICK} aus – keine Übersicht, nichts sonst.
@@ -105,7 +105,7 @@ ${neuesText}`;
 
 // vom Takt jede halbe Minute aufgerufen
 export async function pruefeUebersicht(jetzt = new Date()) {
-  const w = wien(jetzt);
+  const w = ortszeit(jetzt);
   if (w.hhmm < uhrzeitFuer(w.wochentag)) return;
   const status = lade("bot-status.json", {});
   if (status.uebersichtTag === w.tag) return;

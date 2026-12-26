@@ -9,7 +9,6 @@ WorkingDirectory=/opt/gym-tracker
 ExecStart=/usr/local/bin/node src/server.mjs
 Restart=on-failure
 RestartSec=5
-Environment=TZ=Europe/Vienna
 
 [Install]
 WantedBy=multi-user.target

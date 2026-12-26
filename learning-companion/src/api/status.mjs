@@ -1,7 +1,7 @@
 // Status für die Startseite und "Lektion erledigt".
 import { alleLektionen, findeLektion } from '../lernpfad.mjs';
 import { XP, rang } from '../spiel/xp.mjs';
-import { tagWien, serie } from '../spiel/serie.mjs';
+import { ortstag, serie } from '../spiel/serie.mjs';
 import { rostig } from '../spiel/rost.mjs';
 import { tempo } from '../spiel/tempo.mjs';
 import { fortschritt } from '../spiel/fortschritt.mjs';
@@ -10,7 +10,8 @@ import { leseEinstellungen } from './einstellungen.mjs';
 export const FRAGEN_WIEDERHOLUNG = 3;
 
 export function baueStatus({ config, db, lp, jetzt = new Date() }) {
-  const heute = tagWien(jetzt.toISOString());
+  const tag = (iso) => ortstag(iso, config.zeitzone);
+  const heute = tag(jetzt.toISOString());
   const erledigtZeilen = db.prepare('SELECT lektion_id, erledigt_am FROM lektion_status WHERE erledigt_am IS NOT NULL').all();
   const erledigtIds = new Set(erledigtZeilen.map((z) => z.lektion_id));
   const erledigtAm = new Map(erledigtZeilen.map((z) => [z.lektion_id, z.erledigt_am]));
@@ -41,7 +42,7 @@ export function baueStatus({ config, db, lp, jetzt = new Date() }) {
     const gruppen = new Set(ls.filter((l) => l.gruppe).map((l) => l.gruppe));
     const einheitenGesamt = ls.filter((l) => !l.gruppe).length + gruppen.size;
     const einheitenFertig = fertige.filter((l) => !l.gruppe).length + new Set(fertige.filter((l) => l.gruppe).map((l) => l.gruppe)).size;
-    return { id, stand: einheitenFertig / einheitenGesamt, rostig: rostig(letzte ? tagWien(letzte) : null, heute) };
+    return { id, stand: einheitenFertig / einheitenGesamt, rostig: rostig(letzte ? tag(letzte) : null, heute) };
   });
 
   // aktuell = erste nicht erledigte Lektion; Kapitel-Nummer/Position als Zusatz für die Anzeige
@@ -64,7 +65,7 @@ export function baueStatus({ config, db, lp, jetzt = new Date() }) {
   return {
     rang: rang(xpGesamt),
     xp: xpGesamt,
-    serie: serie(xpZeilen.map((z) => tagWien(z.zeit)), heute),
+    serie: serie(xpZeilen.map((z) => tag(z.zeit)), heute),
     tempo: einst.tempoAnzeigen ? tempo(lp, erledigtIds, heute, config.startDatum, config.zielDatum) : null,
     kapitel,
     skills,

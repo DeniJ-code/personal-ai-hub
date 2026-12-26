@@ -2,7 +2,7 @@
 //  - Erinnerung Mo–Fr 09:00, Sa/So 14:00: ✅ Erledigt · ⏰ Später (1 h) · ❌ Heute nicht
 //  - ohne Antwort: einmal nachfragen Mo–Do 22:30, Fr–So 20:00
 //  - jede Antwort wird gezählt (pomodoro.json)
-import { api, CHAT_ID, topic, sende, ueberblick, wien, lade, speichere } from "./zentrale.mjs";
+import { api, CHAT_ID, topic, sende, ueberblick, ortszeit, lade, speichere } from "./zentrale.mjs";
 
 const TEXT = "🍅 Zeit für 1 Pomodoro (25 min lernen).";
 const NACHHOLEN_MIN = 120; // nach Bot-Neustart: Erinnerung bis 2 h später noch schicken
@@ -28,7 +28,7 @@ async function schicke(tag, text, mitSpaeter = true) {
 
 // vom Bot-Takt alle 30 s aufgerufen
 export async function pruefePomodoro(jetzt = new Date()) {
-  const w = wien(jetzt);
+  const w = ortszeit(jetzt);
   if (w.tag <= PAUSE_BIS) return; // Pause: nichts schicken, nichts speichern
   const alle = lade("pomodoro.json", {});
   const heute = alle[w.tag] || {};
@@ -66,14 +66,14 @@ export async function pomodoroKnopf(cb) {
   const [, art, tag] = cb.data.split(":");
   const alle = lade("pomodoro.json", {});
   const eintrag = alle[tag] || {};
-  const { hhmm } = wien();
+  const { hhmm } = ortszeit();
   const alt = (cb.message.text || TEXT).split("\n\n— ")[0];
   let vermerk, antwort;
   if (art === "ok") { eintrag.status = "ok"; vermerk = `✅ erledigt um ${hhmm}`; antwort = "Super ✅"; }
   else if (art === "nein") { eintrag.status = "nein"; vermerk = `❌ heute nicht`; antwort = "Notiert"; }
   else {
     eintrag.spaeter = new Date(Date.now() + 3600e3).toISOString();
-    vermerk = `⏰ erinnere um ${wien(new Date(eintrag.spaeter)).hhmm}`; antwort = "Ich erinnere dich in einer Stunde";
+    vermerk = `⏰ erinnere um ${ortszeit(new Date(eintrag.spaeter)).hhmm}`; antwort = "Ich erinnere dich in einer Stunde";
   }
   alle[tag] = eintrag;
   speichere("pomodoro.json", alle);

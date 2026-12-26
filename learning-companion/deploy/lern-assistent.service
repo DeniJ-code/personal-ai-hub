@@ -9,7 +9,8 @@ WorkingDirectory=/opt/lern-assistent
 ExecStart=/usr/local/bin/node src/server.mjs
 Restart=on-failure
 RestartSec=5
-Environment=TZ=Europe/Vienna
+# Zeitzone des Dienstes (IANA-Name). Dieselbe eintragen wie "zeitzone" in config/config.json.
+Environment=TZ=UTC
 Environment=DOCKER_HOST=unix:///run/user/1001/docker.sock
 Environment=PATH=/usr/local/bin:/usr/local/bin:/usr/bin:/bin
 

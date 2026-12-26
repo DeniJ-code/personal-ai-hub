@@ -7,6 +7,7 @@
 import { readFileSync, appendFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
+import { ortszeit, STANDARD_ZEITZONE } from "./zeit.mjs";
 
 export const MAX_RUNDEN = 3;
 export const SAMMEL_MS = 20 * 60 * 1000;
@@ -73,11 +74,11 @@ export function leseLage(pfad = LAGE_DATEI) {
   return t ? kuerze(t, LAGE_MAX) : "";
 }
 
-// Tagebuch: eine Zeile pro Lauf, Tagesdateien, ältere als 14 Tage weg.
-export function notiere(stateDir, { topic, frage, antwort }, jetzt = new Date()) {
+// Tagebuch: eine Zeile pro Lauf, Tagesdateien (Kalendertag in der Zeitzone des Bots), ältere als 14 Tage weg.
+export function notiere(stateDir, { topic, frage, antwort }, jetzt = new Date(), zeitzone = STANDARD_ZEITZONE) {
   const ordner = join(stateDir, "tagebuch");
   mkdirSync(ordner, { recursive: true, mode: 0o700 });
-  const tag = jetzt.toLocaleString("sv-SE", { timeZone: "Europe/Vienna" }).slice(0, 10);
+  const { tag } = ortszeit(jetzt, zeitzone);
   const zeile = { zeit: jetzt.toISOString(), topic, frage: String(frage ?? "").slice(0, 400), antwort: String(antwort ?? "").slice(0, 1200) };
   appendFileSync(join(ordner, `${tag}.jsonl`), JSON.stringify(zeile) + "\n", { mode: 0o600 });
   const grenze = new Date(jetzt.getTime() - TAGEBUCH_TAGE * 864e5).toISOString().slice(0, 10);

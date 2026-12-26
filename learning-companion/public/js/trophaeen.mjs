@@ -1,5 +1,6 @@
 // Trophäen-Seite: Kapitel mit Boss-Projekt, Status und GitHub-Link (nur textContent, kein innerHTML mit Daten).
 import { initThema } from './thema.mjs';
+import { zeitzone } from './zeit.mjs';
 import { zeigeStatus } from './kopf.mjs';
 
 function el(tag, attrs = {}, ...kinder) {
@@ -11,7 +12,7 @@ function el(tag, attrs = {}, ...kinder) {
   for (const k of kinder) e.append(k);
   return e;
 }
-const datum = (iso) => new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Vienna', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+const datum = (iso) => new Intl.DateTimeFormat('ru-RU', { timeZone: zeitzone(), day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 const istGithub = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === 'github.com'; } catch { return false; } };
 
 function karte(t) {

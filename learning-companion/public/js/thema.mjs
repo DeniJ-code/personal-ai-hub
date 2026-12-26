@@ -1,6 +1,8 @@
-// Thema: automatisch Nacht 19:00–7:00 (Europe/Vienna); der Schalter überschreibt und wird gespeichert.
-const stundeWien = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Vienna', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
-export const istNacht = (thema) => (thema === 'nacht' ? true : thema === 'tag' ? false : (stundeWien() >= 19 || stundeWien() < 7));
+// Thema: automatisch Nacht 19:00–7:00 (Zeitzone der App, siehe zeit.mjs); der Schalter überschreibt und wird gespeichert.
+import { zeitzone, merkeZeitzone } from './zeit.mjs';
+
+const stundeOrt = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: zeitzone(), hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+export const istNacht = (thema) => (thema === 'nacht' ? true : thema === 'tag' ? false : (stundeOrt() >= 19 || stundeOrt() < 7));
 
 const SONNE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>';
 const MOND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>';
@@ -23,7 +25,11 @@ export async function initThema(knopf) {
   let thema = 'auto';
   try { thema = localStorage.getItem('thema') ?? 'auto'; } catch { /* egal */ }
   anwenden(thema, knopf); // sofort nach Uhrzeit, danach gespeicherte Wahl
-  try { thema = (await (await fetch('/api/einstellungen')).json()).thema ?? 'auto'; merke(thema); } catch { /* offline: bei auto bleiben */ }
+  try {
+    const e = await (await fetch('/api/einstellungen')).json();
+    merkeZeitzone(e.zeitzone);
+    thema = e.thema ?? 'auto'; merke(thema);
+  } catch { /* offline: bei auto bleiben */ }
   anwenden(thema, knopf);
   knopf?.addEventListener('click', async () => {
     thema = istNacht(thema) ? 'tag' : 'nacht';

@@ -1,8 +1,27 @@
-// Tage (Europe/Vienna) und Serie mit Freezes.
-const FORMAT = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' });
+// Kalendertage in der Zeitzone der App und Serie mit Freezes.
+// Die Zeitzone ist eine Einstellung: "zeitzone" in config/config.json (IANA-Name), ohne Angabe UTC.
+export const STANDARD_ZEITZONE = 'UTC';
+const formate = new Map(); // ein Formatierer je Zeitzone
 
-export function tagWien(isoZeit) {
-  return FORMAT.format(new Date(isoZeit));
+// Prüft den IANA-Namen; leer → UTC, ungültig → Fehler mit klarer Meldung.
+export function pruefeZeitzone(zone) {
+  const z = String(zone ?? '').trim() || STANDARD_ZEITZONE;
+  try {
+    new Intl.DateTimeFormat('sv-SE', { timeZone: z });
+  } catch {
+    throw new Error(`config: zeitzone "${z}" ist keine gültige IANA-Zeitzone (Beispiele: UTC, America/New_York)`);
+  }
+  return z;
+}
+
+// Zeitpunkt (ISO) → Kalendertag 'YYYY-MM-DD' in der Zeitzone
+export function ortstag(isoZeit, zeitzone = STANDARD_ZEITZONE) {
+  let format = formate.get(zeitzone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('sv-SE', { timeZone: zeitzone });
+    formate.set(zeitzone, format);
+  }
+  return format.format(new Date(isoZeit));
 }
 
 const TAG_MS = 86400000;

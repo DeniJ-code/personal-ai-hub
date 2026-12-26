@@ -48,13 +48,13 @@ test('falscher Login-Header: 403, richtiger: 200', () => mitServer({ erlaubterLo
   assert.equal((await fetch(b + '/api/status', { headers: { 'Tailscale-User-Login': 'a@b.c' } })).status, 200);
 }));
 
-test('tempoAnzeigen:false -> tempo null', () => mitServer({}, async (b) => {
+test('tempoAnzeigen:false -> tempo null', () => mitServer({ zeitzone: 'UTC' }, async (b) => {
   const put = await fetch(b + '/api/einstellungen', {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tempoAnzeigen: false, thema: 'nacht' }),
   });
   assert.equal(put.status, 200);
   const e = await (await fetch(b + '/api/einstellungen')).json();
-  assert.deepEqual(e, { tempoAnzeigen: false, thema: 'nacht' });
+  assert.deepEqual(e, { tempoAnzeigen: false, thema: 'nacht', zeitzone: 'UTC' });
   const s = await (await fetch(b + '/api/status')).json();
   assert.equal(s.tempo, null);
   const bad = await fetch(b + '/api/einstellungen', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ thema: 'lila' }) });

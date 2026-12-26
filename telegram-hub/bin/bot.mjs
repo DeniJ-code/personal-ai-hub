@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, unlink } from "node:fs";
 import { join } from "node:path";
 import {
   APP, api, CHAT_ID, OWNER, TOPICS, topic, topicVonThread, sende, ueberblick,
-  wien, lade, speichere, ereignisseVon, kuerzeProtokoll, ladeDatei, eingang, STATE,
+  ortszeit, lade, speichere, ereignisseVon, kuerzeProtokoll, ladeDatei, eingang, STATE,
   istAktiv, setzeAktiv, NICHT_ABSCHALTBAR,
 } from "../src/zentrale.mjs";
 import { pruefe, knopf, parseErinnere, neueEinmalige, offeneEinmalige } from "../src/erinnerungen.mjs";
@@ -137,7 +137,7 @@ async function nachricht(m) {
       return;
     }
     neueEinmalige({ topicName: t.schluessel, wann: r.wann, text: r.text });
-    const w = wien(r.wann);
+    const w = ortszeit(r.wann);
     await sende(t, `👍 Erinnerung gespeichert: ${w.tag.split("-").reverse().join(".")} um ${w.hhmm}`, {
       extra: { reply_parameters: { message_id: m.message_id } },
     });
@@ -148,14 +148,14 @@ async function nachricht(m) {
   if (befehl === "/erinnerungen") {
     const liste = offeneEinmalige()
       .sort((a, b) => a.wann.localeCompare(b.wann))
-      .map((e) => { const w = wien(new Date(e.wann)); return `• ${w.tag.slice(8)}.${w.tag.slice(5, 7)}. ${w.hhmm} ${topic(e.topic).name}: ${e.text}`; });
+      .map((e) => { const w = ortszeit(new Date(e.wann)); return `• ${w.tag.slice(8)}.${w.tag.slice(5, 7)}. ${w.hhmm} ${topic(e.topic).name}: ${e.text}`; });
     await sende(t, liste.length ? `Offene einmalige Erinnerungen:\n${liste.join("\n")}` : "Keine offenen einmaligen Erinnerungen.");
     return;
   }
 
   if (befehl === "/status") {
     const s = status();
-    await sende(t, `🤖 Bot läuft. ${wien().hhmm}\nClaude-Läufe: ${s.laufend} aktiv, ${s.wartend} wartend\n` +
+    await sende(t, `🤖 Bot läuft. ${ortszeit().hhmm}\nClaude-Läufe: ${s.laufend} aktiv, ${s.wartend} wartend\n` +
       `Dieses Topic: ${MODELLE[wahl(t).modell]} · ${AUFWAENDE[wahl(t).aufwand]}`);
     return;
   }
@@ -268,7 +268,7 @@ function messeRam() {
     const frei = Math.round(info.MemAvailable / 1024);
     const swap = Math.round((info.SwapTotal - info.SwapFree) / 1024);
     const s = lade("ram.json", {});
-    const tag = wien().tag;
+    const tag = ortszeit().tag;
     if (s.tag !== tag) { s.tag = tag; s.minFrei = frei; s.maxSwap = swap; }
     s.minFrei = Math.min(s.minFrei, frei);
     s.maxSwap = Math.max(s.maxSwap, swap);
@@ -336,7 +336,7 @@ async function rueckruf(cb) {
 // ---------- Abendbilanz 22:00 ----------
 const ROUTINE = /^(Freigabe automatisch|Knopf nötig)/;
 async function abendbilanz(jetzt = new Date()) {
-  const w = wien(jetzt);
+  const w = ortszeit(jetzt);
   if (w.hhmm < "22:00") return;
   const status = lade("bot-status.json", {});
   if (status.bilanz === w.tag) return;
@@ -366,7 +366,7 @@ async function abendbilanz(jetzt = new Date()) {
 
 // ---------- nächtlicher Neustart der Gespräche 04:00 ----------
 async function nachtReset(jetzt = new Date()) {
-  const w = wien(jetzt);
+  const w = ortszeit(jetzt);
   if (w.hhmm < "04:00") return;
   const s = lade("bot-status.json", {});
   if (s.reset === w.tag) return;
@@ -445,7 +445,7 @@ await api("setMyCommands", {
   ],
 }).catch((e) => log("setMyCommands", e.message));
 // Damit ein Neustart nicht sofort alle Gespräche löscht: heutigen Reset als erledigt merken
-{ const s = lade("bot-status.json", {}); if (!s.reset) { s.reset = wien().tag; speichere("bot-status.json", s); } }
+{ const s = lade("bot-status.json", {}); if (!s.reset) { s.reset = ortszeit().tag; speichere("bot-status.json", s); } }
 // Fehlende Topics (ohne thread_id in config/topics.json) anlegen und eintragen
 for (const [schluessel, t] of Object.entries(TOPICS)) {
   if (t.general || t.thread_id) continue;

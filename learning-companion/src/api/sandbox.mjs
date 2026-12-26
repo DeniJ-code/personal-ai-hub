@@ -70,7 +70,7 @@ async function frageAssistent(ctx, text) {
   let r;
   try {
     r = await ctx.lauf({
-      claudeBin: config.claudeBin ?? 'claude', cwd, text, modell: 'sonnet', aufwand: 'medium',
+      claudeBin: config.claudeBin ?? 'claude', zeitzone: config.zeitzone, cwd, text, modell: 'sonnet', aufwand: 'medium',
       werkzeuge: '',
       verboten: ['Read', 'Grep', 'Glob'], // keine Werkzeuge: das Modell schreibt nur Text
     });

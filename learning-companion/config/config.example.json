@@ -7,6 +7,7 @@
   "transkribiere": "/path/to/transkribiere",
   "zielDatum": "2027-02-28",
   "startDatum": "2026-12-09",
+  "zeitzone": "UTC",
   "erlaubterLogin": "",
   "lernpfadDatei": "daten/lernpfad.json",
   "datenOrdner": "daten",

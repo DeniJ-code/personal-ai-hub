@@ -36,7 +36,7 @@ Node.js only, no build step. Dependencies: `ws`, `@xterm/xterm`, `mermaid`, font
 ## Setup
 
 1. `npm install` (Node.js 22+; needs the built-in `node:sqlite`).
-2. `cp config/config.example.json config/config.json` and adjust paths (Claude CLI, notes folders, Whisper venv/model, target dates).
+2. `cp config/config.example.json config/config.json` and adjust paths (Claude CLI, notes folders, Whisper venv/model, target dates) and `zeitzone` (IANA time zone for days, streaks and the day/night theme; default `UTC`).
 3. `mkdir daten && cp beispiel/lernpfad.example.json daten/lernpfad.json`, then edit your own path.
 4. `npm start` (default `http://127.0.0.1:8740`).
 5. Optional: sandbox (rootless Docker, image from `sandbox/image`), systemd service and Tailscale: see `deploy/INSTALL.md`.

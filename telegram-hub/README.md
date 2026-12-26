@@ -92,7 +92,7 @@ deploy/     systemd unit, sudoers rule for restarting
 ## Setup (short)
 
 1. Create a bot with @BotFather, create a private group with **topics**, add the bot as admin.
-2. `cp .env.example .env` and fill in token, group id and your own user id.
+2. `cp .env.example .env` and fill in token, group id and your own user id. Set `ZEITZONE` to your IANA time zone (default `UTC`); reminders, schedules, quiet hours and the daily overview use it.
 3. `cp config/topics.example.json config/topics.json` (and the other examples), adapt folders.
 4. Install and log in to Claude Code (`claude`), then start: `node bin/bot.mjs` – missing topics are created automatically.
 5. Optional: run it as a service with `deploy/telegram-zentrale.service`.

@@ -6,7 +6,7 @@ import { findeLektion } from '../lernpfad.mjs';
 import { systemPrompt, kontextPrompt } from '../assistent/prompt.mjs';
 import { trenneAuswertung } from '../assistent/auswertung.mjs';
 import { besprechungXp, XP } from '../spiel/xp.mjs';
-import { tagWien } from '../spiel/serie.mjs';
+import { ortstag } from '../spiel/serie.mjs';
 import { FRAGEN_WIEDERHOLUNG } from './status.mjs';
 import { arbeitsOrdner } from './dateien.mjs';
 
@@ -141,7 +141,7 @@ function gedaechtnisFuer(db, chat) {
   return db.prepare(sql[0]).all(...sql[1]).reverse();
 }
 
-function speichereAuswertung({ db, chat, auswertung }) {
+function speichereAuswertung({ db, chat, auswertung, zeitzone }) {
   const zeit = jetztIso();
   let xp = 0;
   const luecken = [];
@@ -181,7 +181,7 @@ function speichereAuswertung({ db, chat, auswertung }) {
   if (chat.art === 'wiederholung' && chat.lektion_id && k && typeof k === 'object') {
     const gestellt = Math.min(5, Math.max(0, Math.trunc(Number(k.gestellt))));
     const richtig = Math.min(gestellt, Math.max(0, Math.trunc(Number(k.richtig))));
-    const w = db.prepare('SELECT id FROM wiederholungen WHERE lektion_id = ? AND erledigt_am IS NULL AND faellig_am <= ? ORDER BY id LIMIT 1').get(chat.lektion_id, tagWien(zeit));
+    const w = db.prepare('SELECT id FROM wiederholungen WHERE lektion_id = ? AND erledigt_am IS NULL AND faellig_am <= ? ORDER BY id LIMIT 1').get(chat.lektion_id, ortstag(zeit, zeitzone));
     if (w && gestellt === FRAGEN_WIEDERHOLUNG && richtig >= 2 && !db.prepare("SELECT 1 FROM xp WHERE art = 'wiederholung' AND bezug = ?").get(String(w.id))) {
       xp = XP.wiederholung;
       db.prepare('INSERT INTO xp (zeit, art, punkte, bezug) VALUES (?, ?, ?, ?)').run(zeit, 'wiederholung', xp, String(w.id));
@@ -192,14 +192,14 @@ function speichereAuswertung({ db, chat, auswertung }) {
 }
 
 // Neue Wiederholung nur, wenn es für die Lektion noch nie eine gab oder dieser Lauf ein Kontrollergebnis hatte (Schutz gegen XP-Farming)
-function planeWiederholung(db, chat, auswertung) {
+function planeWiederholung(db, chat, auswertung, zeitzone) {
   if (chat.art !== 'lektion' || !chat.lektion_id) return;
   const k = auswertung?.kontrolle;
   const hatKontrolle = !!k && typeof k === 'object' && Number(k.gestellt) > 0;
   if (!hatKontrolle && db.prepare('SELECT 1 FROM wiederholungen WHERE lektion_id = ?').get(chat.lektion_id)) return;
   if (db.prepare('SELECT 1 FROM wiederholungen WHERE lektion_id = ? AND erledigt_am IS NULL').get(chat.lektion_id)) return;
   db.prepare('INSERT INTO wiederholungen (lektion_id, faellig_am) VALUES (?, ?)')
-    .run(chat.lektion_id, plusTage(tagWien(jetztIso()), 3));
+    .run(chat.lektion_id, plusTage(ortstag(jetztIso(), zeitzone), 3));
 }
 
 async function sendeNachricht(ctx, req, res, id) {
@@ -251,7 +251,7 @@ async function sendeNachricht(ctx, req, res, id) {
   let r;
   try {
     r = await lauf({
-      claudeBin: config.claudeBin ?? 'claude', cwd, text: prompt, sessionId: chat.session_id ?? undefined,
+      claudeBin: config.claudeBin ?? 'claude', zeitzone: config.zeitzone, cwd, text: prompt, sessionId: chat.session_id ?? undefined,
       modell, aufwand, obsidianOrdner: config.vaultLesen || undefined, systemPrompt: systemPrompt(), ...lesRegeln({ config, chatOrdner: cwd }),
     }, (d) => sende('delta', { text: d }));
   } catch (e) {
@@ -268,8 +268,8 @@ async function sendeNachricht(ctx, req, res, id) {
   try {
     const t = trenneAuswertung(r.text);
     sichtbar = t.sichtbar;
-    ({ xp, luecken } = speichereAuswertung({ db, chat, auswertung: t.auswertung }));
-    planeWiederholung(db, chat, t.auswertung);
+    ({ xp, luecken } = speichereAuswertung({ db, chat, auswertung: t.auswertung, zeitzone: config.zeitzone }));
+    planeWiederholung(db, chat, t.auswertung, config.zeitzone);
     db.prepare('INSERT INTO nachrichten (chat_id, rolle, text, zeit) VALUES (?, ?, ?, ?)').run(id, 'assistant', sichtbar, jetztIso());
     db.prepare('UPDATE chats SET session_id = COALESCE(?, session_id), aktualisiert = ? WHERE id = ?').run(r.sessionId ?? null, jetztIso(), id);
   } catch {

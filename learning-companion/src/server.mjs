@@ -20,6 +20,7 @@ import { erzeugeDocker } from './sandbox/docker.mjs';
 import { ladeKatalog } from './sandbox/katalog.mjs';
 import { ladeTerminalModule, behandleUpgrade, pruefeUpgrade } from './sandbox/terminal.mjs';
 import { leseEinstellungen, schreibeEinstellungen } from './api/einstellungen.mjs';
+import { STANDARD_ZEITZONE } from './spiel/serie.mjs';
 
 const PUBLIC = join(APP_ORDNER, 'public');
 const TYPEN = {
@@ -139,7 +140,8 @@ export async function starteServer({ config, db, lp, lauf = starteLauf, transkri
           if (!nimmZurueck({ db, lp, id: erl[1] })) return json(res, 404, { fehler: 'Lektion unbekannt' });
           return json(res, 200, { ok: true });
         }
-        if (pfad === '/api/einstellungen' && m === 'GET') return json(res, 200, leseEinstellungen(db));
+        // zeitzone (aus der Config, nur lesbar) braucht der Browser für Tag/Nacht-Automatik und Datumsanzeige
+        if (pfad === '/api/einstellungen' && m === 'GET') return json(res, 200, { ...leseEinstellungen(db), zeitzone: config.zeitzone ?? STANDARD_ZEITZONE });
         if (pfad === '/api/einstellungen' && m === 'PUT') return json(res, 200, schreibeEinstellungen(db, await leseJson(req)));
         if (pfad === '/api/dateien' && m === 'POST') {
           const chatId = Number(new URL(req.url, 'http://x').searchParams.get('chatId'));

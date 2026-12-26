@@ -1,7 +1,8 @@
 // Erinnerungen: feste aus config/erinnerungen.json + einmalige/verschobene aus dem State.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APP, topic, sende, ueberblick, wien, lade, speichere, api, CHAT_ID, istAktiv } from "./zentrale.mjs";
+import { APP, topic, sende, ueberblick, ortszeit, ZEITZONE, lade, speichere, api, CHAT_ID, istAktiv } from "./zentrale.mjs";
+import { ortszeitNachDate } from "./zeit.mjs";
 
 const NACHHOLEN_MIN = 15; // verpasste Erinnerungen (z. B. Bot-Neustart) bis 15 min später noch schicken
 
@@ -19,8 +20,8 @@ function heuteFaellig(e, { tag, wochentag }) {
 }
 
 function minutenSeit(tag, hhmm, jetzt) {
-  // beide Zeitpunkte als Wiener Ortszeit vergleichen (Minuten seit Mitternacht + Tag)
-  const j = wien(jetzt);
+  // beide Zeitpunkte als Ortszeit vergleichen (Minuten seit Mitternacht + Tag)
+  const j = ortszeit(jetzt);
   if (j.tag !== tag) return j.tag > tag ? Infinity : -Infinity;
   const [h1, m1] = hhmm.split(":").map(Number);
   const [h2, m2] = j.hhmm.split(":").map(Number);
@@ -60,7 +61,7 @@ async function schicke(schluessel, topicName, text, anhang = null) {
 
 // Wird alle 30 s vom Bot aufgerufen.
 export async function pruefe(jetzt = new Date()) {
-  const heute = wien(jetzt);
+  const heute = ortszeit(jetzt);
   const gesendet = lade("erinnerungen-gesendet.json", {});
 
   for (const e of festeErinnerungen()) {
@@ -111,7 +112,7 @@ export async function knopf(cb, topicName) {
   // Merkliste nicht in die Wiederholung übernehmen (wird beim erneuten Senden frisch angehängt)
   const text = (nachricht.text || "").split("\n\n— ")[0];
   const ohneListe = text.split("\n\n📋 ")[0];
-  const { hhmm } = wien();
+  const { hhmm } = ortszeit();
   if (art === "ok") {
     await api("editMessageText", {
       chat_id: CHAT_ID, message_id: nachricht.message_id,
@@ -125,10 +126,10 @@ export async function knopf(cb, topicName) {
     neueEinmalige({ topicName, wann, text: ohneListe.replace(/^⏰ /, ""), anhang: ohneListe !== text ? "merkliste" : null });
     await api("editMessageText", {
       chat_id: CHAT_ID, message_id: nachricht.message_id,
-      text: `${text}\n\n— ⏰ verschoben auf ${wien(wann).hhmm}`,
+      text: `${text}\n\n— ⏰ verschoben auf ${ortszeit(wann).hhmm}`,
     });
-    await ueberblick(topicName, `Erinnerung verschoben auf ${wien(wann).hhmm}`, { messageId: nachricht.message_id });
-    return `Verschoben auf ${wien(wann).hhmm}`;
+    await ueberblick(topicName, `Erinnerung verschoben auf ${ortszeit(wann).hhmm}`, { messageId: nachricht.message_id });
+    return `Verschoben auf ${ortszeit(wann).hhmm}`;
   }
   return "?";
 }
@@ -138,7 +139,7 @@ export function parseErinnere(eingabe, jetzt = new Date()) {
   const m = eingabe.match(/^\s*(?:(\d{1,2})\.(\d{1,2})\.(\d{4})?\s+)?(\d{1,2})[:.](\d{2})\s+(.+)$/s);
   if (!m) return null;
   const [, tg, mo, jahr, h, mi, text] = m;
-  const heute = wien(jetzt);
+  const heute = ortszeit(jetzt);
   let tag;
   if (tg) {
     const j = jahr || heute.tag.slice(0, 4);
@@ -147,16 +148,8 @@ export function parseErinnere(eingabe, jetzt = new Date()) {
     tag = heute.tag;
   }
   const hhmm = `${h.padStart(2, "0")}:${mi}`;
-  let wann = wienNachDate(tag, hhmm);
+  let wann = ortszeitNachDate(tag, hhmm, ZEITZONE);
   if (!tg && wann <= jetzt) wann = new Date(wann.getTime() + 864e5); // Uhrzeit schon vorbei → morgen
-  if (tg && !jahr && wann <= jetzt) wann = wienNachDate(`${Number(heute.tag.slice(0, 4)) + 1}${tag.slice(4)}`, hhmm);
+  if (tg && !jahr && wann <= jetzt) wann = ortszeitNachDate(`${Number(heute.tag.slice(0, 4)) + 1}${tag.slice(4)}`, hhmm, ZEITZONE);
   return { wann, text: text.trim() };
-}
-
-// Wiener Ortszeit → Date (berücksichtigt Sommer-/Winterzeit)
-function wienNachDate(tag, hhmm) {
-  const probe = new Date(`${tag}T${hhmm}:00Z`);
-  const versatz = new Date(probe.toLocaleString("en-US", { timeZone: "Europe/Vienna" })).getTime()
-    - new Date(probe.toLocaleString("en-US", { timeZone: "UTC" })).getTime();
-  return new Date(probe.getTime() - versatz);
 }

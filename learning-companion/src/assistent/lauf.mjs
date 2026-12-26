@@ -26,11 +26,11 @@ export function claudeArgumente({ text, sessionId, modell = 'sonnet', aufwand = 
   return args;
 }
 
-// opts: claudeBin, cwd, spawnFn (Tests), timeoutMs (Tests) + Felder von claudeArgumente
+// opts: claudeBin, cwd, zeitzone (IANA-Name für TZ des Laufs, ohne Angabe UTC), spawnFn (Tests), timeoutMs (Tests) + Felder von claudeArgumente
 export function starteLauf(opts, onTextDelta = () => {}) {
-  const { claudeBin = 'claude', cwd, spawnFn = echtesSpawn, timeoutMs = TIMEOUT_MS, killNachMs = 5000 } = opts;
+  const { claudeBin = 'claude', cwd, zeitzone = 'UTC', spawnFn = echtesSpawn, timeoutMs = TIMEOUT_MS, killNachMs = 5000 } = opts;
   const args = claudeArgumente(opts);
-  const env = { ...process.env, TZ: 'Europe/Vienna' };
+  const env = { ...process.env, TZ: zeitzone };
   for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN']) delete env[k];
 
   return new Promise((fertig) => {

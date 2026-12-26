@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { XP, besprechungXp, rang } from '../src/spiel/xp.mjs';
-import { tagWien, serie } from '../src/spiel/serie.mjs';
+import { ortstag, pruefeZeitzone, serie } from '../src/spiel/serie.mjs';
 import { rostig } from '../src/spiel/rost.mjs';
 import { tempo } from '../src/spiel/tempo.mjs';
 import { kapitelFertig, fortschritt } from '../src/spiel/fortschritt.mjs';
@@ -26,10 +26,27 @@ test('Ränge', () => {
   assert.equal(rang(10000).naechster, null);
 });
 
-test('tagWien inkl. Sommerzeit', () => {
-  assert.equal(tagWien('2026-12-09T22:59:00Z'), '2026-12-09');
-  assert.equal(tagWien('2026-12-09T23:01:00Z'), '2026-12-10');
-  assert.equal(tagWien('2027-03-28T22:30:00Z'), '2027-03-29');
+test('ortstag inkl. Sommerzeit (Zone mit UTC+1/UTC+2 ausdrücklich gesetzt)', () => {
+  assert.equal(ortstag('2026-12-09T22:59:00Z', 'CET'), '2026-12-09');
+  assert.equal(ortstag('2026-12-09T23:01:00Z', 'CET'), '2026-12-10');
+  assert.equal(ortstag('2027-03-28T22:30:00Z', 'CET'), '2027-03-29');
+});
+
+test('ortstag: ohne Angabe UTC, die Zone bestimmt den Kalendertag', () => {
+  const z = '2026-12-09T23:01:00Z';
+  assert.equal(ortstag(z), '2026-12-09');
+  assert.equal(ortstag(z, 'UTC'), '2026-12-09');
+  assert.equal(ortstag(z, 'Asia/Tokyo'), '2026-12-10');
+  assert.equal(ortstag('2026-12-09T03:00:00Z', 'America/New_York'), '2026-12-08');
+  assert.equal(ortstag('2026-07-09T03:30:00Z', 'America/New_York'), '2026-07-08'); // Sommerzeit: UTC−4
+  assert.equal(ortstag(z, 'UTC'), '2026-12-09'); // Wechsel der Zone verändert spätere Aufrufe nicht
+});
+
+test('pruefeZeitzone: leer → UTC, ungültig → klarer Fehler', () => {
+  assert.equal(pruefeZeitzone(undefined), 'UTC');
+  assert.equal(pruefeZeitzone(''), 'UTC');
+  assert.equal(pruefeZeitzone('Asia/Tokyo'), 'Asia/Tokyo');
+  assert.throws(() => pruefeZeitzone('Mond/Krater'), /keine gültige IANA-Zeitzone/);
 });
 
 const tageAb = (start, n) => Array.from({ length: n }, (_, i) => {

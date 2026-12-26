@@ -11,7 +11,8 @@ User=claude
 Group=claude
 WorkingDirectory=/opt/agent-hub
 Environment=HOME=/home/claude
-Environment=TZ=Europe/Vienna
+# Zeitzone des Dienstes (IANA-Name). Dieselbe eintragen wie ZEITZONE in .env.
+Environment=TZ=UTC
 Environment=PATH=/home/claude/.local/bin:/usr/local/bin:/usr/bin:/bin
 # Nur das Abo benutzen, nie einen API-Schlüssel (wie bei claude-rc@)
 UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL CLAUDE_CODE_OAUTH_TOKEN

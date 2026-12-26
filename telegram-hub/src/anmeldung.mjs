@@ -2,7 +2,7 @@
 // Läuft sie ab, fallen der Bot und alle anderen Claude-Läufe am Server aus.
 // Darum prüft der Bot einmal täglich um 10:00 `claude auth status` und warnt 3 Tage vorher in 🧭 Zentrale.
 import { execFile } from "node:child_process";
-import { topic, sende, ueberblick, wien, lade, speichere } from "./zentrale.mjs";
+import { topic, sende, ueberblick, ortszeit, lade, speichere } from "./zentrale.mjs";
 
 const CLAUDE = process.env.CLAUDE_BIN || "claude";
 const ZEIT = "10:00";
@@ -18,7 +18,7 @@ function status() {
   });
 }
 
-const datum = (iso) => wien(new Date(iso)).tag.split("-").reverse().join(".");
+const datum = (iso) => ortszeit(new Date(iso)).tag.split("-").reverse().join(".");
 
 // Text für die Warnung, oder null wenn alles in Ordnung ist (auch für Tests nutzbar)
 export function warnText(s, jetzt = new Date()) {
@@ -26,8 +26,8 @@ export function warnText(s, jetzt = new Date()) {
   if (!s.loggedIn) return "🔑 Claude ist am Server NICHT angemeldet – die Agenten laufen nicht. Bitte im Terminal `claude` starten und `/login`.";
   if (!s.loginExpiresAt) return null;
   const ablauf = new Date(s.loginExpiresAt);
-  // Kalendertage (Wien) zwischen heute und dem Ablauftag: 0 = heute, 1 = morgen …
-  const tage = Math.round((Date.parse(wien(ablauf).tag) - Date.parse(wien(jetzt).tag)) / 86400000);
+  // Kalendertage (Ortszeit) zwischen heute und dem Ablauftag: 0 = heute, 1 = morgen …
+  const tage = Math.round((Date.parse(ortszeit(ablauf).tag) - Date.parse(ortszeit(jetzt).tag)) / 86400000);
   if (ablauf <= jetzt) return "🔑 Die Claude-Anmeldung ist abgelaufen – die Agenten laufen nicht. Bitte im Terminal `claude` starten und `/login`.";
   if (tage <= VORLAUF_TAGE) {
     const wann = tage === 0 ? "heute" : tage === 1 ? "morgen" : `in ${tage} Tagen`;
@@ -38,7 +38,7 @@ export function warnText(s, jetzt = new Date()) {
 
 // vom Bot-Takt aufgerufen
 export async function pruefeAnmeldung(jetzt = new Date()) {
-  const w = wien(jetzt);
+  const w = ortszeit(jetzt);
   if (w.hhmm < ZEIT) return;
   const s0 = lade("bot-status.json", {});
   if (s0.anmeldungTag === w.tag) return;

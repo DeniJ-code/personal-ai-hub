@@ -2,7 +2,7 @@
 // (z. B. Wochenrückblick So 20:00). Der Besitzer antwortet einfach im Topic.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { APP, STATE, topic, ueberblick, wien, lade, speichere, istAktiv } from "./zentrale.mjs";
+import { APP, STATE, topic, ueberblick, ortszeit, lade, speichere, istAktiv } from "./zentrale.mjs";
 import { tagebuchPfad } from "./dirigent.mjs";
 import { auftrag } from "./claude-lauf.mjs";
 import { pomodoroWoche } from "./pomodoro.mjs";
@@ -21,7 +21,7 @@ function kalenderwoche(tag) {
 }
 
 export async function pruefeSelbststarts(jetzt = new Date()) {
-  const w = wien(jetzt);
+  const w = ortszeit(jetzt);
   const liste = JSON.parse(readFileSync(join(APP, "config/selbststarts.json"), "utf8"));
   const erledigt = lade("selbststarts.json", {});
   for (const s of liste) {

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { api, ENV, APP } from "./telegram.mjs";
+import { ortszeit as ortszeitIn, pruefeZeitzone } from "./zeit.mjs";
 
 export { api, ENV, APP };
 
@@ -15,20 +16,17 @@ export const STATE = process.env.STATE_DIR || join(homedir(), ".local/state/tele
 // Topics (thread_ids) stehen nur in config/topics.json.
 export const TOPICS = JSON.parse(readFileSync(join(APP, "config/topics.json"), "utf8"));
 
-// ---------- Zeit (immer Wien) ----------
-export function wien(datum = new Date()) {
-  // "2026-11-20 16:33:05" → Teile
-  const s = datum.toLocaleString("sv-SE", { timeZone: "Europe/Vienna" });
-  const [tag, zeit] = s.split(" ");
-  const wochentag = ["so", "mo", "di", "mi", "do", "fr", "sa"][
-    new Date(`${tag}T12:00:00Z`).getUTCDay()
-  ];
-  return { tag, zeit, hhmm: zeit.slice(0, 5), wochentag };
+// ---------- Zeit (Zeitzone des Bots: ZEITZONE in .env, ohne Angabe UTC) ----------
+export const ZEITZONE = (() => {
+  try { return pruefeZeitzone(ENV.ZEITZONE); } catch (e) { console.error(`FEHLER: ${e.message}`); process.exit(1); }
+})();
+export function ortszeit(datum = new Date()) {
+  return ortszeitIn(datum, ZEITZONE);
 }
 
 // Ruhezeit 23:00–07:30: Nachrichten kommen ohne Ton.
 export function ruhezeit(datum = new Date()) {
-  const { hhmm } = wien(datum);
+  const { hhmm } = ortszeit(datum);
   return hhmm >= "23:00" || hhmm < "07:30";
 }
 
@@ -49,7 +47,7 @@ export function istAktiv(schluessel) {
 export function setzeAktiv(schluessel, aktiv) {
   const d = lade("deaktiviert.json", {});
   if (aktiv) delete d[schluessel];
-  else d[schluessel] = wien().tag;
+  else d[schluessel] = ortszeit().tag;
   speichere("deaktiviert.json", d);
 }
 
@@ -159,7 +157,7 @@ export async function ladeDatei(fileId, ordner, name) {
   if (!antwort.ok) throw new Error(`Download fehlgeschlagen (${antwort.status})`);
   mkdirSync(ordner, { recursive: true, mode: 0o700 });
   const sauber = (name || info.file_path.split("/").pop()).replace(/[^\w.\-äöüÄÖÜß ]+/g, "_").slice(-80);
-  const pfad = join(ordner, `${wien().tag}_${Date.now().toString(36)}_${sauber}`);
+  const pfad = join(ordner, `${ortszeit().tag}_${Date.now().toString(36)}_${sauber}`);
   writeFileSync(pfad, Buffer.from(await antwort.arrayBuffer()), { mode: 0o600 });
   return pfad;
 }
@@ -182,7 +180,7 @@ export async function ueberblick(quelle, ereignis, { fehler = false, messageId =
     return;
   }
   const u = topic("ueberblick");
-  const { hhmm } = wien();
+  const { hhmm } = ortszeit();
   const q = quelle ? topic(quelle) : null;
   const text = ereignis;
   let zeile = `${hhmm} ${fehler ? "❗ " : ""}${q ? `${esc(q.name)}: ` : ""}${esc(text)}`;
@@ -220,7 +218,7 @@ export function ereignisseVon(tag) {
     .map((z) => {
       try { return JSON.parse(z); } catch { return null; }
     })
-    .filter((e) => e && wien(new Date(e.zeit)).tag === tag);
+    .filter((e) => e && ortszeit(new Date(e.zeit)).tag === tag);
 }
 
 // Protokoll kürzen (nachts um 04:00): nur die letzten `tage` Tage behalten, damit die Datei nicht endlos wächst.

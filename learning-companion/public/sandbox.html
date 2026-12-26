@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Песочница</title>
-<script>try{var t=localStorage.getItem('thema');var h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Vienna',hour:'2-digit',hourCycle:'h23'}).format(new Date());var n=t==='nacht'?true:t==='tag'?false:(h>=19||h<7);document.documentElement.dataset.thema=n?'nacht':'tag'}catch(e){}</script>
+<script>try{var t=localStorage.getItem('thema');var h=+new Intl.DateTimeFormat('en-GB',{timeZone:localStorage.getItem('zeitzone')||undefined,hour:'2-digit',hourCycle:'h23'}).format(new Date());var n=t==='nacht'?true:t==='tag'?false:(h>=19||h<7);document.documentElement.dataset.thema=n?'nacht':'tag'}catch(e){}</script>
 <link rel="stylesheet" href="/vendor/fontsource-inter/400.css">
 <link rel="stylesheet" href="/vendor/fontsource-inter/600.css">
 <link rel="stylesheet" href="/vendor/fontsource-inter/800.css">

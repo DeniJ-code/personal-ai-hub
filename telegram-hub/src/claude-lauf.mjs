@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { join, dirname } from "node:path";
 import {
-  APP, api, CHAT_ID, TOPICS, topic, sende, teile, mitFormat, ueberblick, protokolliere, lade, speichere, wien, STATE,
+  APP, api, CHAT_ID, TOPICS, topic, sende, teile, mitFormat, ueberblick, protokolliere, lade, speichere, ortszeit, ZEITZONE, STATE,
 } from "./zentrale.mjs";
 import { neueGruppe, ergebnis, faellige, ruecklaufText, leseLage, notiere, MAX_RUNDEN, LAGE_DATEI } from "./dirigent.mjs";
 const SPEICHER = { lade, speichere };
@@ -177,7 +177,7 @@ export async function freigabeKnopf(cb) {
   const ja = art === "ja";
   await api("editMessageText", {
     chat_id: CHAT_ID, message_id: offen.nachricht,
-    text: `🔐 Freigabe: ${offen.werkzeug}\n— ${ja ? "✅ erlaubt" : "❌ abgelehnt"} um ${wien().hhmm}`,
+    text: `🔐 Freigabe: ${offen.werkzeug}\n— ${ja ? "✅ erlaubt" : "❌ abgelehnt"} um ${ortszeit().hhmm}`,
   }).catch(() => {});
   offen.aufloesen(ja ? { erlaubt: true } : { erlaubt: false, grund: "Der Besitzer hat abgelehnt." });
   return ja ? "Erlaubt ✅" : "Abgelehnt ❌";
@@ -308,7 +308,7 @@ function claudeAufruf(t, text, { resume, modell, aufwand = "medium", ordner = nu
   for (const o of [].concat(ordner || [])) args.push("--add-dir", o);
 
   // Jeder Bash-Aufruf startet wieder im Topic-Ordner: die Auto-Freigabe rechnet relative Pfade ab dort
-  const env = { ...process.env, TZ: "Europe/Vienna", CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: "1" };
+  const env = { ...process.env, TZ: ZEITZONE, CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: "1" };
   for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN"]) delete env[k];
 
   return new Promise((fertig) => {
@@ -469,7 +469,7 @@ async function fuehreAus(job) {
       const id = await live.fertig(antwort || "✔️");
       ergebnisText = antwort || "✔️ (ohne Text)";
       await ueberblick(t.schluessel, `Antwort gesendet (${modell} · ${aufwand}, ${sek} s)`, { messageId: id });
-      try { notiere(STATE, { topic: t.schluessel, frage: text, antwort: ergebnisText }); } catch (e) { log("Tagebuch", e.message); }
+      try { notiere(STATE, { topic: t.schluessel, frage: text, antwort: ergebnisText }, new Date(), ZEITZONE); } catch (e) { log("Tagebuch", e.message); }
       if (weitergaben.length) {
         const runde = (job.kette?.runde || 0) + 1;
         if (runde > MAX_RUNDEN) {

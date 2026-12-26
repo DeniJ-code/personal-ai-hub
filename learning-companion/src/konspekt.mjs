@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { kapitelFertig } from './spiel/fortschritt.mjs';
-import { tagWien } from './spiel/serie.mjs';
+import { ortstag } from './spiel/serie.mjs';
 
 const execFileP = promisify(execFile);
 
@@ -54,6 +54,7 @@ async function erzeuge({ db, kapitel, config, lauf, auftrag, jetzt, log }) {
     modell: 'sonnet',
     aufwand: 'medium',
     claudeBin: config.claudeBin,
+    zeitzone: config.zeitzone,
     cwd: arbeit,
     werkzeuge: '',
     verboten: ['Read', 'Grep', 'Glob'], // das Modell schreibt nur Text, alles Material steht im Prompt
@@ -62,7 +63,7 @@ async function erzeuge({ db, kapitel, config, lauf, auftrag, jetzt, log }) {
     log(`Konspekt ${kapitel.id}: Lauf fehlgeschlagen (${r.fehler ?? 'leer'})`);
     return null;
   }
-  const tag = tagWien(jetzt.toISOString());
+  const tag = ortstag(jetzt.toISOString(), config.zeitzone);
   const kopf = `---\ntitle: "Конспект: ${kapitel.titel.replace(/"/g, '\\"')}"\nupdated: ${tag}\ntags: [typ/rohquelle, lernpfad]\n---\n\n`;
   const name = schreibeNeu(config.rawOrdner, `${tag}-lernpfad-${kapitel.id}`, kopf + r.text.trim() + '\n');
   db.prepare('INSERT OR IGNORE INTO konspekte (kapitel_id, datei, zeit) VALUES (?, ?, ?)').run(kapitel.id, name, jetzt.toISOString());
