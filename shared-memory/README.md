@@ -10,7 +10,7 @@ So one private repository holds what all of them should know: shared rules, less
 
 ## How it is built
 
-- A 57-line rules file ships as a plugin in my Claude account. A session-start hook prints it into the agent's context. The script never exits with an error, so it cannot break a session.
+- A 58-line rules file ships as a plugin in my Claude account. A session-start hook prints it into the agent's context. The script never exits with an error, so it cannot break a session.
 - Lessons and catalog stay in the repository. The rules tell the agent to search them before changing code.
 - Saving is one command: guard, commit, push. The guard scans for addresses, emails and key patterns. Lesson files merge by union, so two sessions writing at once both keep their lines.
 
@@ -19,6 +19,7 @@ Who does what:
 - I decide: the shared rules, product questions, anything that costs money, deleting real data, making a repository public.
 - I check: what only a real device shows, questions of taste, content I am responsible for.
 - Agents write the code, search the memory first, record new traps, and review each other without seeing the author's conclusions.
+- After a big change in any project, the agent updates this portfolio in the same session, by a written checklist.
 - Always needs my approval, for agents on my server: deleting, pushing, installing, writing outside the agent's own folder, spending money, network commands, secrets. The request is two buttons in Telegram showing the full command. No answer in 15 minutes is a no.
 - Never allowed: force-push, rewriting git history, reading `.env` files and keys.
 
@@ -57,11 +58,11 @@ Counted or run on 2026-12-26.
 
 | Number | How verified |
 |---|---|
-| 274 lessons in 24 topics | output of the guard script |
-| 57 lines of rules, limit 100 | line count |
+| 276 lessons in 24 topics | output of the guard script |
+| 58 lines of rules, limit 100 | line count |
 | 211 catalog entries from 4 projects | counted in the catalog file |
 | 70 checks in 6 test scripts, all pass | ran the test runner |
-| 30 of the 274 lessons record a decision, not an incident | counted |
+| 30 of the 276 lessons record a decision, not an incident | counted |
 
 ## Evidence
 
@@ -81,8 +82,8 @@ In this repository, the run-time approval:
 
 ## Limits
 
-- Only the 57 lines of rules are injected. Reading lessons and catalog is an instruction, not a mechanism.
+- Only the 58 lines of rules are injected. Reading lessons and catalog is an instruction, not a mechanism.
 - The guard does not recognise project domains or personal data.
-- Recording a lesson does not fix the code. One card lists two findings as found and not fixed.
+- Recording a lesson does not fix the code. One card still lists a finding as found and not fixed.
 - Approval buttons are not a complete defence. A built-in file read inside the agent's own folder never reaches the approval server.
-- Cards go stale. One says the tests of two projects pass. They do, but not with the commands it gives.
+- Cards go stale between sessions. A script lists what changed since a card was written, but someone has to run it.

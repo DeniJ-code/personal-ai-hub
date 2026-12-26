@@ -121,7 +121,7 @@ I decide what to build and why, set the tasks, use the result every day, and ans
 | Agents do | Write the code, search the shared memory first, record every new trap, review each other's work |
 | Waits for my yes | Deleting, pushing, installing, writing outside the agent's folder, network commands, secrets. No answer in 15 minutes is a no |
 
-My projects live in separate repositories, and each one used to learn alone. Now one private repository holds what all of them should know: 57 lines of rules printed into every session, 274 written lessons in 24 topics, a catalog of 211 finished features and 70 automatic checks.
+My projects live in separate repositories, and each one used to learn alone. Now one private repository holds what all of them should know: 58 lines of rules printed into every session, 276 written lessons in 24 topics, a catalog of 211 finished features and 70 automatic checks.
 
 Three lessons from it:
 
