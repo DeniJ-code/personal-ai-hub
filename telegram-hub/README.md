@@ -20,7 +20,6 @@ the user interface: every topic is one project, and I can talk to each agent lik
 
 <p>
   <img src="docs/approval.png" alt="Approval buttons before a file is deleted" width="49%">
-  <img src="docs/voice.png" alt="Voice note transcribed and answered" width="49%">
 </p>
 
 ## What it does
