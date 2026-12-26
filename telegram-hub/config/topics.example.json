@@ -64,20 +64,5 @@
         "Welche Notizen wurden in den letzten 7 Tagen angelegt oder geändert? Kurz."
       ]
     ]
-  },
-  "leads": {
-    "name": "🎯 Leads",
-    "ordner": "/srv/lead-radar",
-    "sprache": "de",
-    "modus": "chat",
-    "freigabe": "ordner",
-    "zustaendig": "Freelance-Anfragen/Leads",
-    "anweisung": "Du hilfst bei Antworten auf Kundenanfragen aus daten/bekannt.json. Du kontaktierst nie selbst jemanden und erfindest keine Erfahrung oder Referenzen.",
-    "menu": [
-      [
-        "📋 Offene Leads",
-        "Welche Leads aus daten/bekannt.json (ergebnis gemeldet) haben in daten/status.json noch keinen Status oder 'gesendet'/'antwort'? Kurz mit Link, neueste zuerst."
-      ]
-    ]
   }
 }

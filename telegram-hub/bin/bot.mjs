@@ -26,7 +26,6 @@ import { morgenuebersicht, pruefeUebersicht } from "../src/uebersicht.mjs";
 import { pruefePomodoro, pomodoroKnopf } from "../src/pomodoro.mjs";
 import { pruefeSelbststarts } from "../src/selbststart.mjs";
 import { pruefeAnmeldung } from "../src/anmeldung.mjs";
-import { leadKnopf } from "../src/lead-knopf.mjs";
 import { fremdeHerkunft, alsFremd } from "../src/schutz.mjs";
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -315,8 +314,6 @@ async function rueckruf(cb) {
   try {
     if (cb.data?.startsWith("f:")) {
       antwort = await freigabeKnopf(cb);
-    } else if (cb.data?.startsWith("ld:")) {
-      antwort = await leadKnopf(cb);
     } else if (cb.data?.startsWith("p:")) {
       antwort = await pomodoroKnopf(cb);
     } else if (cb.data?.startsWith("mo:")) {
