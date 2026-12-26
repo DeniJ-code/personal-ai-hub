@@ -1,0 +1,17 @@
+{
+  "port": 8740,
+  "vaultLesen": "/path/to/notes/programming",
+  "rawOrdner": "/path/to/notes/inbox",
+  "auftragBin": "/path/to/auftrag",
+  "claudeBin": "claude",
+  "transkribiere": "/path/to/transkribiere",
+  "zielDatum": "2027-02-28",
+  "startDatum": "2026-12-09",
+  "erlaubterLogin": "",
+  "lernpfadDatei": "daten/lernpfad.json",
+  "datenOrdner": "daten",
+  "dockerBin": "docker",
+  "sandboxImage": "lern-assistent-sandbox:1",
+  "whisperPython": "/path/to/venv/bin/python",
+  "whisperModell": "/path/to/whisper-modell"
+}

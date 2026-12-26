@@ -1,0 +1,17 @@
+[Unit]
+Description=Lern-Assistent (private Lern-Web-App, nur lokal + Tailscale)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lernapp
+WorkingDirectory=/opt/lern-assistent
+ExecStart=/usr/local/bin/node src/server.mjs
+Restart=on-failure
+RestartSec=5
+Environment=TZ=Europe/Vienna
+Environment=DOCKER_HOST=unix:///run/user/1001/docker.sock
+Environment=PATH=/usr/local/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=multi-user.target

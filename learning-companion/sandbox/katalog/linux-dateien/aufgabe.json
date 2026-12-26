@@ -1,0 +1,9 @@
+{
+  "id": "linux-dateien",
+  "skill": "linux",
+  "umgebung": "arbeit",
+  "titel": "Файлы и папки",
+  "beschreibung": "В папке ~/arbeit лежат файлы. Создай папку archiv, перенеси в неё все файлы .log, скопируй notes.md в archiv под именем notes-backup.md (оригинал остаётся) и удали c.txt.",
+  "punkte": ["папка archiv создана, все .log лежат в ней", "в arbeit не осталось .log и нет c.txt", "notes.md на месте и есть копия archiv/notes-backup.md"],
+  "hinweis": "Команды: mkdir archiv, mv *.log archiv/, cp notes.md archiv/notes-backup.md, rm c.txt. Проверяй результат через ls -l и ls archiv."
+}

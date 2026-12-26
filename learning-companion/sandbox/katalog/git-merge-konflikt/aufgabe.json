@@ -1,0 +1,9 @@
+{
+  "id": "git-merge-konflikt",
+  "skill": "git",
+  "umgebung": "shop",
+  "titel": "Конфликт при merge",
+  "beschreibung": "В репозитории ~/shop две ветки меняют одну строку в README.md. Слей feature/preise в main и реши конфликт: оставь обе цены.",
+  "punkte": ["ветка feature/preise слита", "в README нет маркеров конфликта", "обе цены на месте"],
+  "hinweis": "Начни с git merge feature/preise. Git остановится и пометит конфликт в README.md маркерами <<<<<<<, ======= и >>>>>>>. Открой файл (nano README.md), удали маркеры, оставь обе строки с ценами, потом git add README.md и git commit."
+}
