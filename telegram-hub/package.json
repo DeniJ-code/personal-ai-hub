@@ -1,0 +1,11 @@
+{
+  "name": "telegram-zentrale",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram-Gruppe als Steuerzentrale für Claude-Code-Agenten (ohne Abhängigkeiten)",
+  "scripts": {
+    "start": "node bin/bot.mjs",
+    "test": "node --test"
+  }
+}
