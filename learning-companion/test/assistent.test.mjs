@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { trenneAuswertung } from '../src/assistent/auswertung.mjs';
 import { systemPrompt, kontextPrompt } from '../src/assistent/prompt.mjs';
 import { claudeArgumente, starteLauf } from '../src/assistent/lauf.mjs';
@@ -160,14 +164,43 @@ test('starteLauf: Deltas, dann Exit 1 → text leer; result ohne Text → fehler
   assert.equal(b.text, ''); assert.ok(b.fehler);
 });
 
-test('starteLauf: Timeout schickt SIGKILL nach SIGTERM', async () => {
+// Ein echter Kindprozess hält die Ereignisschleife offen, bis er beendet ist. Der Fake muss das auch tun:
+// sonst hängt das Ergebnis nur noch am unref()-Timer für SIGKILL, die Schleife ist leer, und der
+// Test-Runner von Node 22 bricht den Test ab ("cancelled 1" bei "fail 0", Exit-Code 1).
+// Node 24 hält die Schleife selbst offen, dort fiel es nicht auf.
+test('starteLauf: Timeout schickt SIGKILL nach SIGTERM', { timeout: 5000 }, async () => {
   const sig = [];
   const spawnFn = () => {
     const k = new EventEmitter();
     k.stdout = new EventEmitter(); k.stderr = new EventEmitter();
-    k.kill = (s) => { sig.push(s); if (s === 'SIGKILL') setImmediate(() => k.emit('close', null)); };
+    const lebt = setTimeout(() => {}, 2000); // „Prozess läuft noch“ (begrenzt, damit ein Fehler nicht ewig hängt)
+    k.kill = (s) => { sig.push(s); if (s === 'SIGKILL') setImmediate(() => { clearTimeout(lebt); k.emit('close', null); }); };
     return k;
   };
   const r = await starteLauf({ text: 'x', timeoutMs: 10, killNachMs: 10, spawnFn });
   assert.equal(r.fehler, 'timeout'); assert.deepEqual(sig, ['SIGTERM', 'SIGKILL']);
+});
+
+// Dasselbe ohne Fake: ein echter Prozess, der SIGTERM ignoriert. Beweist, dass der unref()-Timer im
+// Betrieb feuert, weil der Kindprozess selbst die Ereignisschleife offen hält.
+test('starteLauf: echter Prozess ignoriert SIGTERM und wird mit SIGKILL beendet', { timeout: 15000 }, async (t) => {
+  const marke = join(mkdtempSync(join(tmpdir(), 'lern-')), 'bereit');
+  const stur = "process.on('SIGTERM', () => {}); require('node:fs').writeFileSync(process.argv[1], ''); setInterval(() => {}, 1000);";
+  const sig = []; let endSignal;
+  const spawnFn = (bin, args, o) => {
+    const k = spawn(process.execPath, ['-e', stur, marke], o);
+    const kill = k.kill.bind(k);
+    k.kill = (s) => { sig.push(s); return kill(s); };
+    t.after(() => { kill('SIGKILL'); }); // auch bei einem Fehlschlag bleibt kein Prozess zurück
+    k.on('exit', (code, signal) => { endSignal = signal; });
+    // Erst weiter, wenn das Kind SIGTERM wirklich abfängt (sonst würde schon SIGTERM es beenden)
+    const pause = new Int32Array(new SharedArrayBuffer(4));
+    for (let i = 0; i < 1000 && !existsSync(marke); i++) Atomics.wait(pause, 0, 0, 10);
+    assert.ok(existsSync(marke), 'Kindprozess wurde nicht bereit');
+    return k;
+  };
+  const r = await starteLauf({ text: 'x', timeoutMs: 20, killNachMs: 20, spawnFn });
+  assert.equal(r.fehler, 'timeout');
+  assert.deepEqual(sig, ['SIGTERM', 'SIGKILL']);
+  assert.equal(endSignal, 'SIGKILL');
 });
