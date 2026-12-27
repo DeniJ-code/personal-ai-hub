@@ -138,10 +138,11 @@ The method in full, with its limits: [shared-memory/](shared-memory/)
 An invite-only website that teaches tajwid, the rules of reciting the Quran. Plain HTML, CSS and JavaScript, no framework. Closed source and not linked here.
 
 - Content pipeline: a build script checks every lesson against a written format and every Quran quotation word for word against a reference text.
+- Works offline after the first visit: a service worker keeps every page, lesson and recording on the device and checks each file against a hash from the build, so an update cannot mix two versions.
 - Offline outbox: a finished lesson waits in a browser queue with an id made on the device. The database accepts each id once per user.
 - Database rules: row-level security on every table. Writes go through database functions that check them.
 
-Limits: the site does not work offline, the database does not verify lesson locks and points, and it has no automatic checks on push.
+Limits: signing in and the group table need a connection, offline use is not yet tested on a real phone, the database does not verify lesson locks and points, and it has no automatic checks on push.
 
 <br clear="right">
 
