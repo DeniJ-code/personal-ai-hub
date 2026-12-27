@@ -143,13 +143,15 @@ I decide what to build and why, set the tasks, use the result every day, and ans
 | Agents do | Write the code, search the shared memory first, record every new trap, review each other's work |
 | Waits for my yes | Deleting, pushing, installing, writing outside the agent's folder, network commands, secrets. No answer in 15 minutes is a no |
 
-My projects live in separate repositories, and each one used to learn alone. Now one private repository holds what all of them should know: 58 lines of rules printed into every session, 276 written lessons in 24 topics, a catalog of 211 finished features and 70 automatic checks.
+My projects live in separate repositories, and each one used to learn alone. Now one private repository holds what all of them should know: 59 lines of rules printed into every session, 287 written lessons in 24 topics, a catalog of 213 finished features and 99 automatic checks.
 
 Three lessons from it:
 
 - **Auto-approval cannot rest on a list of safe commands.** The first word of a command says nothing about its options. Allow only known options and send everything unclear to me.
 - **A check that found nothing has to prove it can find something.** Break the page on purpose, and the check must report it.
 - **A rule that is easy to forget needs a guard test, not a note.** The build does not run notes.
+
+This portfolio follows the third lesson. Each project keeps its own part of it current, and a check refuses a commit that changes another project's part: [scripts/part-check.mjs](scripts/part-check.mjs).
 
 The method in full, with its limits: [shared-memory/](shared-memory/)
 
