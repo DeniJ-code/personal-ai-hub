@@ -22,6 +22,8 @@ Every project below is a short true story: one hard decision or one repair, and 
 
 The first three run on one small Linux server and are reachable only inside my private network.
 
+<!-- part:learning-companion -->
+
 ## learning-companion
 
 <img src="docs/img/learning-companion.webp" width="210" align="right" alt="learning-companion on a phone: the learning path with the next lesson and the pace against the plan. The interface is in Russian.">
@@ -41,6 +43,10 @@ My study app: a learning path with a pace indicator, a tutor that reads only my 
 Code and setup: [learning-companion/](learning-companion/)
 
 <br clear="right">
+
+<!-- /part:learning-companion -->
+
+<!-- part:gym-tracker -->
 
 ## gym-tracker
 
@@ -62,6 +68,10 @@ Code and setup: [gym-tracker/](gym-tracker/)
 
 <br clear="right">
 
+<!-- /part:gym-tracker -->
+
+<!-- part:telegram-hub -->
+
 ## telegram-hub
 
 <img src="docs/img/telegram-hub.webp" width="330" align="right" alt="telegram-hub: I ask an agent to delete a test file, and it answers with an approval request that shows the exact command and two buttons, yes and no. The chat is in German.">
@@ -82,6 +92,10 @@ Code and setup: [telegram-hub/](telegram-hub/)
 
 <br clear="right">
 
+<!-- /part:telegram-hub -->
+
+<!-- part:moneyflowr -->
+
 ## Moneyflowr
 
 <img src="docs/img/moneyflowr.webp" width="210" align="right" alt="Moneyflowr on a phone: spending this month against the budget, a bar for each of the last seven days and a warning that one category is over its budget. All figures are invented.">
@@ -96,6 +110,10 @@ Case study with eight screens: [moneyflowr/](moneyflowr/)
 
 <br clear="right">
 
+<!-- /part:moneyflowr -->
+
+<!-- part:wardrobe-assistant -->
+
 ## Wardrobe-Assistant
 
 <img src="docs/img/wardrobe-assistant.webp" width="210" align="right" alt="Wardrobe-Assistant on a phone: a camel coat hangs on a clothes rail between two other pieces, with search and filters above. The photos are generated images.">
@@ -109,6 +127,10 @@ My wardrobe on a clothes rail: what I own, what I wore, what is in the wash, and
 Case study with eight screens: [wardrobe-assistant/](wardrobe-assistant/)
 
 <br clear="right">
+
+<!-- /part:wardrobe-assistant -->
+
+<!-- part:shared-memory rows="Shared memory|Gemeinsames Gedächtnis" -->
 
 ## How I work with agents
 
@@ -131,6 +153,10 @@ Three lessons from it:
 
 The method in full, with its limits: [shared-memory/](shared-memory/)
 
+<!-- /part:shared-memory -->
+
+<!-- part:tajwid-site rows="A tajwid learning site" -->
+
 ## A tajwid learning site
 
 <img src="docs/img/tajwid-site.webp" width="210" align="right" alt="The tajwid site on a phone: a welcome step over the first lesson and a path of Arabic letters. The interface is in Russian.">
@@ -146,6 +172,8 @@ An invite-only website that teaches tajwid, the rules of reciting the Quran. Pla
 Limits: signing in and the group table need a connection, offline use is not yet tested on a real phone, the database does not verify lesson locks and points, and it has no automatic checks on push.
 
 <br clear="right">
+
+<!-- /part:tajwid-site -->
 
 ## Checks
 
