@@ -168,7 +168,8 @@ An invite-only website that teaches tajwid, the rules of reciting the Quran. Pla
 - Content pipeline: a build script checks every lesson against a written format and every Quran quotation word for word against a reference text.
 - Works offline after the first visit: a service worker checks every file against a hash from the build, so an update cannot mix two versions. A finished lesson waits in a browser queue with an id made on the device, and the database accepts each id once per user.
 - Group chat with voice messages, quiz duels, a shared weekly goal and push notifications, without a server of my own. The database holds a queue, a schedule in the database runs it, and one small hosting function sends the pushes. The cost: a notification can arrive up to about five minutes late.
-- Database rules: row-level security on every table. Writes go through database functions that check them.
+- Children's mode: a parent creates profiles for children inside their own account, with shorter lessons and a four-digit code to switch back. A child has no login: every call runs as the parent, and the database checks that the child is theirs. The cost: on a phone where the parent's Google session is open, signing out and in again bypasses the code.
+- Database rules: row-level security on every table, writes only through functions that check them.
 - Audit on 2026-12-27 (security, usability, accessibility, screen sizes): no critical finding. Repaired after it: a member removed from a group could return through the old invite link, and a finished lesson not yet sent could be lost on sign-out.
 
 Limits: signing in and the group table need a connection, offline use, voice messages and push delivery are not yet tested on a real phone, the database does not verify lesson locks and points, and it has no automatic checks on push.
