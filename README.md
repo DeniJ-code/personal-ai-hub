@@ -141,6 +141,7 @@ An invite-only website that teaches tajwid, the rules of reciting the Quran. Pla
 - Works offline after the first visit: a service worker keeps every page, lesson and recording on the device and checks each file against a hash from the build, so an update cannot mix two versions.
 - Offline outbox: a finished lesson waits in a browser queue with an id made on the device. The database accepts each id once per user.
 - Database rules: row-level security on every table. Writes go through database functions that check them.
+- Audit on 2026-12-27 (security, usability, accessibility, screen sizes): no critical finding. Repaired after it: a member removed from a group could return through the old invite link, and a finished lesson not yet sent could be lost on sign-out.
 
 Limits: signing in and the group table need a connection, offline use is not yet tested on a real phone, the database does not verify lesson locks and points, and it has no automatic checks on push.
 
